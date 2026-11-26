@@ -32,10 +32,23 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Close the mobile panel on Escape.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
+
   const showHeader = !isHomePage || scrolled || mobileMenuOpen;
 
   return (
     <header
+      // The header is visually hidden at the top of the home page. `inert`
+      // keeps its links out of the tab order and accessibility tree.
+      inert={!showHeader}
       className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ease-out ${
         showHeader
           ? "translate-y-0 opacity-100 bg-white/95 backdrop-blur-sm border-b border-[#e5e8ee]"
@@ -53,6 +66,8 @@ export function Header() {
             <img
               src="/images/figma/bhive-logo.png"
               alt="BHive"
+              width={131}
+              height={46}
               className="h-7 sm:h-8 w-auto object-contain block"
             />
           </Link>
@@ -94,7 +109,9 @@ export function Header() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label="Toggle mobile menu"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-panel"
               className="p-2 rounded-full text-[#0b1220] hover:bg-[#f5f7fa] transition-colors"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -106,13 +123,14 @@ export function Header() {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
+              id="mobile-nav-panel"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="md:hidden overflow-hidden border-t border-[#e5e8ee] py-4 space-y-3"
             >
-              <div className="flex flex-col space-y-2">
+              <nav aria-label="Mobile Navigation" className="flex flex-col space-y-2">
                 {navLinks.map((item) => (
                   <Link
                     key={item.label}
@@ -123,7 +141,7 @@ export function Header() {
                     {item.label}
                   </Link>
                 ))}
-              </div>
+              </nav>
               <div className="pt-2">
                 <button
                   type="button"

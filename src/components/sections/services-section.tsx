@@ -132,6 +132,10 @@ export function ServicesSection() {
                   <img
                     src={activeService.image}
                     alt={activeService.alt}
+                    width={628}
+                    height={340}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover block"
                   />
                 </div>

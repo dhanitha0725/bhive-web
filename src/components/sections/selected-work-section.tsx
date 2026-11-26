@@ -100,6 +100,8 @@ export function SelectedWorkSection({ caseStudies }: SelectedWorkSectionProps = 
               <img
                 src={getCaseStudyImage(heroCase)}
                 alt={`${heroCase.client} case study`}
+                loading="lazy"
+                decoding="async"
                 className="block h-full w-full object-cover"
               />
               <span className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full bg-[#0b1220] px-4 py-2 text-xs font-medium text-white transition-colors duration-200 group-hover:bg-[#1f55e0]">
@@ -179,6 +181,8 @@ export function SelectedWorkSection({ caseStudies }: SelectedWorkSectionProps = 
                         <img
                           src={getCaseStudyImage(item, index + 1)}
                           alt={`${item.client} case study`}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover"
                         />
                         {item.outcomeMetric ? (

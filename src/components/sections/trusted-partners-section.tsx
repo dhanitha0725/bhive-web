@@ -67,6 +67,8 @@ export function TrustedPartnersSection() {
               <img
                 src={client.src}
                 alt={client.name}
+                loading="lazy"
+                decoding="async"
                 className={client.desktopClass}
               />
             </motion.div>
@@ -85,6 +87,8 @@ export function TrustedPartnersSection() {
               <img
                 src={client.src}
                 alt={client.name}
+                loading="lazy"
+                decoding="async"
                 className={client.mobileClass}
               />
             </div>

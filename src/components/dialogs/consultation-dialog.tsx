@@ -1,10 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { Check, MessageSquare, X } from "lucide-react";
 import { LeadForm } from "@/components/forms/lead-form";
 import { WhatsAppLink } from "@/components/ui/whatsapp-link";
+import { useDialogLightDismiss } from "@/components/ui/use-dialog-light-dismiss";
 import type { ConsultationOptions } from "@/components/providers/consultation-provider";
 
 interface ConsultationDialogProps {
@@ -13,107 +14,41 @@ interface ConsultationDialogProps {
   options?: ConsultationOptions;
 }
 
-const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 export function ConsultationDialog({ open, onClose, options }: ConsultationDialogProps) {
-  const modalRef = useRef<HTMLDivElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descId = useId();
 
   const isAudit = options?.type === "growth-audit";
 
-  // Focus trap, Escape key, and body scroll lock
   useEffect(() => {
-    if (!open) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-    const originalOverflow = document.body.style.overflow;
-    const originalPaddingRight = document.body.style.paddingRight;
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    if (open && !dialog.open) {
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
     }
-    document.body.style.overflow = "hidden";
+  }, [open]);
 
-    const timer = setTimeout(() => {
-      if (closeButtonRef.current) {
-        closeButtonRef.current.focus();
-      } else if (modalRef.current) {
-        const firstFocusable = modalRef.current.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-        firstFocusable?.focus();
-      }
-    }, 50);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-
-      if (e.key === "Tab") {
-        if (!modalRef.current) return;
-
-        const focusables = Array.from(
-          modalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-        ).filter((el) => el.offsetParent !== null);
-
-        if (focusables.length === 0) return;
-
-        const firstElement = focusables[0];
-        const lastElement = focusables[focusables.length - 1];
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstElement || !modalRef.current.contains(document.activeElement)) {
-            e.preventDefault();
-            lastElement.focus();
-          }
-        } else {
-          if (document.activeElement === lastElement || !modalRef.current.contains(document.activeElement)) {
-            e.preventDefault();
-            firstElement.focus();
-          }
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      clearTimeout(timer);
-      document.body.style.overflow = originalOverflow;
-      document.body.style.paddingRight = originalPaddingRight;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open, onClose]);
-
-  if (!open) return null;
+  useDialogLightDismiss(dialogRef);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="consultation-dialog-title"
-      aria-describedby="consultation-dialog-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-6"
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-describedby={descId}
+      onClose={onClose}
+      closedby="any"
+      className="m-auto w-[calc(100%-1.5rem)] max-w-[980px] lg:max-w-[1040px] max-h-[92dvh] overflow-hidden rounded-[24px] border border-[#e5e8ee] bg-white p-0 text-[#0b1220] shadow-2xl backdrop:bg-[#0b1220]/75 backdrop:backdrop-blur-sm"
     >
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-[#0b1220]/75 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Split-screen Modal Surface */}
-      <div
-        ref={modalRef}
-        className="relative z-10 flex w-full max-w-[980px] lg:max-w-[1040px] max-h-[92vh] flex-col md:flex-row overflow-hidden rounded-[24px] border border-[#e5e8ee] bg-white text-[#0b1220] shadow-2xl animate-in fade-in zoom-in-95 duration-200"
-      >
+      <div className="flex w-full flex-col md:flex-row overflow-hidden bg-white text-[#0b1220]">
         {/* =========================================================
             LEFT PANEL: Brand, Imagery & Value Props (Split Screen)
            ========================================================= */}
-        <aside
+        <div
           className="relative hidden md:flex flex-col justify-between w-[40%] lg:w-[42%] shrink-0 p-8 lg:p-10 overflow-hidden bg-[#0b1220] text-white"
-          aria-label="About BHive Growth Review"
         >
           {/* Background Image Texture */}
           <div
@@ -133,6 +68,8 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
             <img
               src="/images/figma/bhive-logo.png"
               alt="BHive"
+              width={131}
+              height={46}
               className="h-7 w-auto object-contain brightness-0 invert block"
             />
           </div>
@@ -142,9 +79,9 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
             <span className="text-[12px] font-medium tracking-[0.15em] text-[#3068f9] uppercase block mb-3">
               STRATEGY · BRAND · MARKETING
             </span>
-            <h3 className="text-2xl lg:text-[28px] font-medium tracking-tight text-white leading-[1.18]">
+            <h2 className="text-2xl lg:text-[28px] font-medium tracking-tight text-white leading-[1.18]">
               {isAudit ? "Stop guessing where your growth leaks." : "From first step to fully scaled."}
-            </h3>
+            </h2>
             <p className="mt-3.5 text-sm text-white/70 leading-[1.6]">
               {isAudit
                 ? "We analyze your website, acquisition channels, and funnel drop-offs so you stop wasting budget on ads that don't convert."
@@ -175,15 +112,16 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
               <span>100% free · Zero lock-in or sales pressure</span>
             </div>
           </div>
-        </aside>
+        </div>
 
         {/* =========================================================
             RIGHT PANEL: Form & Action (Split Screen)
+            Note: Uses a container instead of a secondary <main> to
+            preserve standard document landmark hierarchy.
            ========================================================= */}
-        <main className="relative flex-1 flex flex-col min-w-0 max-h-[92vh] overflow-y-auto bg-white p-6 sm:p-8 lg:p-10">
+        <div className="relative flex-1 flex flex-col min-w-0 max-h-[92dvh] overflow-y-auto bg-white p-6 sm:p-8 lg:p-10">
           {/* Close button */}
           <button
-            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
@@ -197,14 +135,14 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
             <span className="text-xs font-medium tracking-[0.15em] text-[#3068f9] uppercase block mb-1">
               {isAudit ? "FREE GROWTH AUDIT" : "GROWTH CONSULTATION"}
             </span>
-            <h2
-              id="consultation-dialog-title"
+            <h1
+              id={titleId}
               className="text-2xl sm:text-[26px] font-medium tracking-tight text-[#0b1220] leading-[1.2]"
             >
               {isAudit ? "Claim your free growth audit" : "Book a growth consultation"}
-            </h2>
+            </h1>
             <p
-              id="consultation-dialog-desc"
+              id={descId}
               className="mt-1.5 text-xs sm:text-sm text-[#5b6475] leading-relaxed"
             >
               {isAudit
@@ -247,8 +185,9 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
             isAudit={isAudit}
             submitLabel={isAudit ? "Claim Free Growth Audit" : "Book Growth Consultation"}
           />
-        </main>
+        </div>
       </div>
-    </div>
+    </dialog>
   );
 }
+

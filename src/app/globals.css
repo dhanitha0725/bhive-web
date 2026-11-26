@@ -197,6 +197,14 @@ a {
   outline-offset: 2px;
 }
 
+/* Keep a visible focus ring when components replace it with ring/shadow styles. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
 /* DESIGN.md typography hierarchy */
 .display,
 .hero-display {
@@ -415,17 +423,32 @@ a {
   will-change: transform, opacity;
 }
 
-@keyframes hero-loader-sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(250%);
+@supports selector(::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-item::details-content {
+      interpolate-size: allow-keywords;
+      block-size: auto;
+      overflow: clip;
+      contain: layout;
+      transition: block-size 200ms ease-out, content-visibility 200ms allow-discrete;
+    }
+
+    .faq-item:not([open])::details-content {
+      block-size: 0;
+    }
   }
 }
-.animate-hero-loader {
-  animation: hero-loader-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: transform;
+
+/*
+ * Modern modal dialog scroll containment (Modern Web Guidance)
+ * overscroll-behavior: contain prevents scroll chaining from modal or backdrop to underlying page.
+ */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -437,17 +460,9 @@ a {
     transform: none;
     transition: none;
   }
+  .animate-marquee,
   .animate-rocket,
-  .animate-scroll-cue,
-  .animate-hero-loader {
+  .animate-scroll-cue {
     animation: none;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
   }
 }

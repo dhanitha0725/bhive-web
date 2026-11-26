@@ -68,6 +68,10 @@ export function Footer() {
               <img
                 src="/images/figma/bhive-logo.png"
                 alt="BHive"
+                width={131}
+                height={46}
+                loading="lazy"
+                decoding="async"
                 className="h-7 w-auto object-contain block"
               />
             </Link>

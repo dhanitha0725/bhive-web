@@ -92,6 +92,10 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps =
                   <img
                     src={story.avatar ?? "/images/figma/hero-1.png"}
                     alt={story.author}
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>

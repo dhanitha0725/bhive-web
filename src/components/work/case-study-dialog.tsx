@@ -5,6 +5,7 @@
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 import { PillButton } from "@/components/ui/pill-button";
+import { useDialogLightDismiss } from "@/components/ui/use-dialog-light-dismiss";
 import { siteConfig } from "@/config/site";
 import type { CaseStudy } from "@/content/case-studies";
 import { getCaseStudyImage } from "@/lib/case-studies";
@@ -26,14 +27,7 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
     if (!study && dialog.open) dialog.close();
   }, [study]);
 
-  useEffect(() => {
-    if (!study) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [study]);
+  useDialogLightDismiss(dialogRef);
 
   const metrics =
     study?.results && study.results.length > 0
@@ -49,9 +43,7 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onClose}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      closedby="any"
       className="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-[#0b1220] p-0 text-white backdrop:bg-[#0b1220]/80"
     >
       {study ? (
@@ -61,6 +53,8 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
               <img
                 src={getCaseStudyImage(study)}
                 alt={`${study.client} case study`}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
               <span aria-hidden="true" className="absolute inset-0 bg-[#0b1220]/70" />
@@ -85,12 +79,12 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
                 <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-white/64">
                   {study.industry}
                 </p>
-                <h2
+                <h1
                   id={titleId}
                   className="mt-2 max-w-2xl text-3xl font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl"
                 >
                   {study.client}
-                </h2>
+                </h1>
               </div>
             </div>
           </div>
@@ -121,16 +115,16 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
 
             <div className="mt-8 grid gap-8 md:grid-cols-2">
               <section>
-                <h3 className="text-[11px] font-medium uppercase tracking-[0.15em] text-white/50">
+                <h2 className="text-[11px] font-medium uppercase tracking-[0.15em] text-white/50">
                   The challenge
-                </h3>
+                </h2>
                 <p className="mt-2.5 text-sm leading-[1.6] text-white/64">{study.challenge}</p>
               </section>
 
               <section>
-                <h3 className="text-[11px] font-medium uppercase tracking-[0.15em] text-white/50">
+                <h2 className="text-[11px] font-medium uppercase tracking-[0.15em] text-white/50">
                   What we did
-                </h3>
+                </h2>
                 {study.scope.length > 0 ? (
                   <ul className="mt-2.5 flex flex-wrap gap-2">
                     {study.scope.map((item) => (
@@ -152,9 +146,9 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
 
             {study.result ? (
               <section className="mt-8 rounded-xl border border-white/10 p-5 sm:p-6">
-                <h3 className="text-[11px] font-medium uppercase tracking-[0.15em] text-white/50">
+                <h2 className="text-[11px] font-medium uppercase tracking-[0.15em] text-white/50">
                   The result
-                </h3>
+                </h2>
                 <p className="mt-2.5 text-sm leading-[1.6] text-white/64">{study.result}</p>
               </section>
             ) : null}

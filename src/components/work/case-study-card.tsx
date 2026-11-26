@@ -29,6 +29,8 @@ export function CaseStudyCard({ item, index = 0, onOpen, className = "" }: CaseS
           <img
             src={getCaseStudyImage(item, index)}
             alt={`${item.client} case study`}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
           {item.outcomeMetric ? (

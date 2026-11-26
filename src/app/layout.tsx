@@ -84,8 +84,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${fontInter.variable} ${fontMono.variable} ${fontCaveat.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://cdn.sanity.io" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.sanity.io" />
         <script
@@ -103,7 +101,7 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body className="min-h-screen bg-white text-[#1d1d1f] antialiased">
+      <body className="min-h-dvh bg-white text-[#1d1d1f] antialiased">
         <a
           href="#main-content"
           className="sr-only fixed left-4 top-4 z-50 rounded-full bg-[#0066cc] px-[22px] py-[11px] text-[15px] font-normal text-white focus:not-sr-only"
