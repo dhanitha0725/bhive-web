@@ -2,7 +2,6 @@
 
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
 import { useConsultation } from "@/components/providers/consultation-provider";
 
@@ -518,53 +517,8 @@ export function HeroSection() {
          ========================================================= */}
       <div
         ref={desktopContainerRef}
-        className="hidden md:flex flex-col w-full h-[100svh] min-h-[660px] max-h-[1040px]"
+        className="hidden md:flex flex-col w-full h-[100svh] min-h-[660px] max-h-[1040px] pt-20"
       >
-        {/* 1. TOP BAR (Centered up to 1440px) */}
-        <div className="w-full max-w-[1440px] mx-auto px-8 lg:px-10 h-[76px] lg:h-[88px] flex items-center justify-between shrink-0 z-20">
-          <Link
-            href="/"
-            className="flex items-center gap-2 hover:opacity-90 transition-opacity shrink-0"
-          >
-            <Image
-              src="/images/figma/bhive-logo.png"
-              alt="BHive"
-              width={131}
-              height={46}
-              loading="eager"
-              referrerPolicy="no-referrer"
-              className="h-8 w-auto object-contain block"
-            />
-          </Link>
-
-          <nav
-            className="flex items-center gap-[34px] text-[15.5px] font-medium text-[#0b1220]"
-            aria-label="Hero navigation"
-          >
-            <Link href="/#services" className="hover:text-[#3068f9] transition-colors">
-              Services
-            </Link>
-            <Link href="/#work" className="hover:text-[#3068f9] transition-colors">
-              Our Work
-            </Link>
-            <Link href="/insights" className="hover:text-[#3068f9] transition-colors">
-              Blog
-            </Link>
-            <Link href="/about" className="hover:text-[#3068f9] transition-colors">
-              About
-            </Link>
-          </nav>
-
-          <button
-            type="button"
-            onClick={(e) => openConsultation("hero-topbar", e.currentTarget)}
-            className="h-[42px] px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
-          >
-            <span>Contact</span>
-            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-          </button>
-        </div>
-
         {/* 2. HERO COPY & CTA BLOCK */}
         <div
           className="w-full max-w-[1180px] mx-auto px-6 pt-2 lg:pt-4 pb-3 lg:pb-5 flex flex-col items-center text-center shrink-0 z-10"
@@ -642,7 +596,7 @@ export function HeroSection() {
               }
               className="group inline-flex items-center justify-center gap-2 h-[48px] lg:h-[54px] px-7 lg:px-8 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14.5px] lg:text-[15px] font-medium transition-colors duration-200 ease-out cursor-pointer active:scale-[0.98]"
             >
-              <span>Get free growth audit</span>
+              <span>For businesses · Get a growth audit</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" strokeWidth={1.75} />
             </button>
 
@@ -656,7 +610,7 @@ export function HeroSection() {
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#eef3ff] text-[#3068f9] transition-colors duration-200 group-hover:bg-[#3068f9] group-hover:text-white">
                 <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
               </span>
-              <span>Book a growth consultation</span>
+              <span>For founders · Request guidance</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#5b6475] transition-all duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-[#3068f9]" strokeWidth={1.75} />
             </button>
           </div>
@@ -725,32 +679,8 @@ export function HeroSection() {
       {/* =========================================================
           MOBILE LAYOUT (Phones ≤ 767px)
          ========================================================= */}
-      <div className="md:hidden flex flex-col w-full pt-4 pb-10">
+      <div className="md:hidden flex flex-col w-full pt-24 pb-10">
         <div className="px-4 sm:px-6">
-          {/* Top bar on phone */}
-          <div className="flex items-center justify-between w-full mb-6">
-            <Link href="/" className="flex items-center gap-2">
-              <Image
-                src="/images/figma/bhive-logo.png"
-                alt="BHive"
-                width={131}
-                height={46}
-                loading="eager"
-                referrerPolicy="no-referrer"
-                className="h-7 w-auto object-contain block"
-              />
-            </Link>
-
-            <button
-              type="button"
-              onClick={(e) => openConsultation("mobile-topbar", e.currentTarget)}
-              className="h-9 px-4 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[13px] font-medium flex items-center justify-center gap-1.5 active:scale-95"
-            >
-              <span>Contact</span>
-              <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
-            </button>
-          </div>
-
           {/* Copy: stacked and centered */}
           <div
             className="flex flex-col items-center text-center max-w-lg mx-auto"
@@ -800,7 +730,7 @@ export function HeroSection() {
                 }
                 className="w-full sm:w-auto h-12 px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer transition-colors"
               >
-                <span>Get free growth audit</span>
+                <span>For businesses · Get a growth audit</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
               </button>
 
@@ -814,7 +744,7 @@ export function HeroSection() {
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#eef3ff] text-[#3068f9]">
                   <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </span>
-                <span>Book a growth consultation</span>
+                <span>For founders · Request guidance</span>
               </button>
             </div>
           </div>

@@ -67,11 +67,6 @@ export function SelectedWorkSection({ caseStudies }: SelectedWorkSectionProps = 
             transition={{ duration: 0.2, ease: "easeOut", delay: 0.1 }}
             className="flex flex-col gap-3 md:items-end"
           >
-            {siteConfig.proofIsDemo ? (
-              <span className="text-xs text-[#5b6475]">
-                Illustrative examples — verified client work will replace these.
-              </span>
-            ) : null}
             <Link
               href="/work"
               className="inline-flex items-center gap-2 text-sm font-medium text-[#3068f9] transition-colors hover:text-[#1f55e0] sm:text-base"
@@ -139,6 +134,7 @@ export function SelectedWorkSection({ caseStudies }: SelectedWorkSectionProps = 
             </div>
 
             <div className="mt-8 border-t border-white/10 pt-6">
+              {heroIsDemo ? <p className="mb-2 text-xs text-white/80">Illustrative result</p> : null}
               <p className="mb-6 text-2xl font-medium tracking-tight text-white sm:text-[32px]">
                 {heroCase.outcomeMetric || heroCase.result}
               </p>

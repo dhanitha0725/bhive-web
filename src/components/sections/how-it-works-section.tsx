@@ -18,7 +18,7 @@ const ESTABLISHED: ComparisonPanel = {
       title: "Free growth & social audit",
       tag: "Free",
       detail:
-        "A 24–48 hour read of your website, channels, and competitors to find where enquiries leak.",
+        "A 24â€“48 hour read of your website, channels, and competitors to find where enquiries leak.",
     },
     {
       num: "02",
@@ -33,12 +33,13 @@ const ESTABLISHED: ComparisonPanel = {
         "Paid campaigns, content, and social run as one channel mix, optimised every week.",
     },
   ],
-  investment: "Ongoing monthly retainer · Cancel anytime",
+  investment: "Ongoing monthly retainer Â· Cancel anytime",
   action: (
     <PillButton
       treatment="primary"
       isConsultation
       consultationLocation="how-it-works-growth"
+      consultationType="growth-audit"
       showArrow
       className="!h-12 !px-6 text-sm"
     >
@@ -59,7 +60,7 @@ const LAUNCH: ComparisonPanel = {
       title: "Business guidance call",
       tag: "Free",
       detail:
-        "A 30-minute session on your model, buyers, pricing, and the channels worth testing first.",
+        "A conversation about your model, buyers, pricing, and the channels worth testing first.",
     },
     {
       num: "02",
@@ -74,7 +75,7 @@ const LAUNCH: ComparisonPanel = {
         "A targeted launch push and a 90-day roadmap built around your first paying customers.",
     },
   ],
-  investment: "Fixed-scope launch build · No retainer lock-in",
+  investment: "Fixed-scope launch build Â· No retainer lock-in",
   action: (
     <PillButton
       treatment="filled"
@@ -83,7 +84,7 @@ const LAUNCH: ComparisonPanel = {
       showArrow
       className="!h-12 !px-6 text-sm"
     >
-      Book launch consultation
+      Request launch guidance
     </PillButton>
   ),
   emphasis: true,

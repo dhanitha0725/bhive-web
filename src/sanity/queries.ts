@@ -73,9 +73,8 @@ export const SERVICES_QUERY = defineQuery(/* groq */ `
     _id,
     name,
     "slug": slug.current,
-    problemSolved,
-    scope,
-    outcome,
+    description,
+    image,
     seo
   }
 `);

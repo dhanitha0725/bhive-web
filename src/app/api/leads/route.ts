@@ -55,17 +55,12 @@ export async function POST(request: Request) {
     const lead = result.data;
     const timestamp = new Date().toISOString();
 
-    // 5. Record lead submission
-    await dispatchLeadNotification(lead, {
-      ip,
-      userAgent,
-      timestamp,
-    });
+    // Demo mode logs the request without delivering it.
+    if (process.env.NODE_ENV !== "production") {
+      await dispatchLeadNotification(lead, { ip, userAgent, timestamp });
+    }
 
-    return NextResponse.json({
-      ok: true,
-      message: "Thanks. We will WhatsApp you within 24 hours.",
-    });
+    return NextResponse.json({ ok: true, mode: "demo" });
   } catch (error) {
     console.error("[POST /api/leads error]:", error);
     return NextResponse.json(

@@ -27,7 +27,7 @@ import { mapCaseStudies } from "@/lib/case-studies";
 import { mapTestimonials, type TestimonialView } from "@/lib/testimonials";
 
 export const metadata = createMetadata({
-  title: "BHive — Marketing for Sri Lankan Businesses",
+  title: "BHive â€” Marketing for Sri Lankan Businesses",
   description:
     "Helping businesses in Sri Lanka attract and close customers with tailored marketing, strategy, branding, and digital execution.",
   path: "/",
@@ -97,7 +97,7 @@ export default async function Home() {
       <InsightsSection posts={posts} />
 
       {/* 7. Partner Proof: Clients We've Worked With */}
-      <TrustedPartnersSection />
+      {siteConfig.showProof ? <TrustedPartnersSection /> : null}
 
       {/* 8. Client Voices / Testimonials: 3 success stories */}
       {siteConfig.showProof ? <TestimonialsSection testimonials={testimonials} /> : null}

@@ -49,7 +49,7 @@ export function TrustedPartnersSection() {
         {/* Section Eyebrow Heading */}
         <div className="text-center mb-8 sm:mb-10">
           <p className="text-xs sm:text-[13px] font-medium tracking-[0.15em] text-[#5b6475] uppercase">
-            Clients We’ve Worked With
+            Illustrative client logos · Demo
           </p>
         </div>
 

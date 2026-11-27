@@ -20,17 +20,6 @@ export function Header() {
   const pathname = usePathname();
   const { openConsultation } = useConsultation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const isHomePage = pathname === "/";
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 48);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   // Close the mobile panel on Escape.
   useEffect(() => {
@@ -42,19 +31,8 @@ export function Header() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const showHeader = !isHomePage || scrolled || mobileMenuOpen;
-
   return (
-    <header
-      // The header is visually hidden at the top of the home page. `inert`
-      // keeps its links out of the tab order and accessibility tree.
-      inert={!showHeader}
-      className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ease-out ${
-        showHeader
-          ? "translate-y-0 opacity-100 bg-white/95 backdrop-blur-sm border-b border-[#e5e8ee]"
-          : "-translate-y-full opacity-0 pointer-events-none border-b border-transparent"
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 w-full border-b border-[#e5e8ee] bg-white">
       <Container>
         <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20">
           {/* Brand Logo */}
@@ -112,7 +90,7 @@ export function Header() {
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-panel"
-              className="p-2 rounded-full text-[#0b1220] hover:bg-[#f5f7fa] transition-colors"
+              className="p-3 rounded-full text-[#0b1220] hover:bg-[#f5f7fa] transition-colors"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>

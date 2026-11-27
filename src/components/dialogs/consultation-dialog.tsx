@@ -2,9 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useId, useRef } from "react";
-import { Check, MessageSquare, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { LeadForm } from "@/components/forms/lead-form";
-import { WhatsAppLink } from "@/components/ui/whatsapp-link";
 import { useDialogLightDismiss } from "@/components/ui/use-dialog-light-dismiss";
 import type { ConsultationOptions } from "@/components/providers/consultation-provider";
 
@@ -66,18 +65,18 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
           {/* Top Brand Logo */}
           <div className="relative z-10">
             <img
-              src="/images/figma/bhive-logo.png"
+              src="/bhive-logo-variations/Asset 3.webp"
               alt="BHive"
               width={131}
               height={46}
-              className="h-7 w-auto object-contain brightness-0 invert block"
+              className="h-9 w-auto object-contain block"
             />
           </div>
 
           {/* Middle Editorial Statement */}
           <div className="relative z-10 my-8">
             <span className="text-[12px] font-medium tracking-[0.15em] text-[#3068f9] uppercase block mb-3">
-              STRATEGY · BRAND · MARKETING
+              STRATEGY Â· BRAND Â· MARKETING
             </span>
             <h2 className="text-2xl lg:text-[28px] font-medium tracking-tight text-white leading-[1.18]">
               {isAudit ? "Stop guessing where your growth leaks." : "From first step to fully scaled."}
@@ -95,7 +94,7 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
               <div className="h-5 w-5 rounded-full bg-[#3068f9]/20 flex items-center justify-center shrink-0 text-[#3068f9]">
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               </div>
-              <span>Free 24–48h growth diagnostic review</span>
+              <span>Free 24â€“48h growth diagnostic review</span>
             </div>
 
             <div className="flex items-center gap-3 text-sm text-white/85">
@@ -109,7 +108,7 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
               <div className="h-5 w-5 rounded-full bg-[#3068f9]/20 flex items-center justify-center shrink-0 text-[#3068f9]">
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               </div>
-              <span>100% free · Zero lock-in or sales pressure</span>
+              <span>100% free Â· Zero lock-in or sales pressure</span>
             </div>
           </div>
         </div>
@@ -147,37 +146,8 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
             >
               {isAudit
                 ? "Tell us about your business. We will review your current marketing and send you a practical 3-month action plan."
-                : "Choose what's easiest for you. Chat right now on WhatsApp or leave your details below for a 15-minute diagnostic call."}
+                : "Tell us about your business and what you would like help with."}
             </p>
-          </div>
-
-          {/* Fast-track WhatsApp Option (Sri Lanka market convenience) */}
-          <div className="rounded-2xl bg-[#f5f7fa] border border-[#e5e8ee] p-4 sm:p-4.5 mb-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-[#0b1220]">
-                  Prefer WhatsApp?
-                </p>
-                <p className="text-xs text-[#5b6475] mt-0.5">
-                  Direct chat with our strategy team · Replies within 1 hour
-                </p>
-              </div>
-              <WhatsAppLink
-                location={isAudit ? "dialog_audit" : "dialog_consultation"}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#20ba59] px-4.5 py-2.5 text-xs sm:text-sm font-medium text-white transition-all shadow-sm shrink-0 active:scale-95"
-              >
-                <MessageSquare className="h-4 w-4 fill-white stroke-none" />
-                <span>Chat on WhatsApp</span>
-              </WhatsAppLink>
-            </div>
-          </div>
-
-          {/* Divider */}
-          <div className="relative flex items-center justify-center mb-6">
-            <div className="w-full border-t border-[#e5e8ee]" />
-            <span className="absolute bg-white px-3 text-[11px] font-medium uppercase tracking-wider text-[#5b6475]">
-              or leave your details below
-            </span>
           </div>
 
           {/* Main Lead Form */}

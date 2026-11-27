@@ -2,8 +2,7 @@
 
 import React, { useEffect, useId, useState, useRef } from "react";
 import { consultationLeadSchema } from "@/forms/schemas";
-import { CheckCircle2, Loader2, AlertCircle, MessageSquare, ArrowRight } from "lucide-react";
-import { WhatsAppLink } from "@/components/ui/whatsapp-link";
+import { CheckCircle2, Loader2, AlertCircle, ArrowRight } from "lucide-react";
 import {
   getUtmAndReferrer,
   trackLeadSubmitSuccess,
@@ -73,7 +72,7 @@ export function LeadForm({
     if (isSuccess) successHeadingRef.current?.focus();
   }, [isSuccess]);
 
-  const defaultSubmitLabel = submitLabel || (isAudit ? "Claim Free Growth Audit" : "Book Growth Consultation");
+  const defaultSubmitLabel = submitLabel || (isAudit ? "Claim Free Growth Audit" : "Request Growth Consultation");
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -145,7 +144,7 @@ export function LeadForm({
           }
         }
         const errorMsg =
-          data.error || "Unable to send request. Please message us on WhatsApp directly.";
+          data.error || "Unable to send your request. Please try again later.";
         trackLeadSubmitError(errorMsg);
         throw new Error(errorMsg);
       }
@@ -158,7 +157,7 @@ export function LeadForm({
     } catch (err) {
       const msg =
         (err as Error).message ||
-        "Failed to submit. Please message us on WhatsApp directly.";
+        "Unable to send your request. Please try again later.";
       setServerError(msg);
     } finally {
       setIsSubmitting(false);
@@ -176,21 +175,12 @@ export function LeadForm({
           tabIndex={-1}
           className="text-xl font-medium text-[#0b1220]"
         >
-          Request Received
+          Demo request recorded
         </h2>
         <p className="mt-2 text-sm sm:text-base text-[#5b6475] max-w-md mx-auto leading-relaxed">
-          Thanks, {formData.name || "there"}! We will review your business details and message you on WhatsApp within 24 hours.
+          Thanks, {formData.name || "there"}. This is a demo. Your request was not sent to the BHive team.
         </p>
-        <div className="mt-6 pt-4 border-t border-emerald-200/60 flex flex-col items-center gap-2">
-          <p className="text-xs text-[#5b6475]">Want an immediate answer?</p>
-          <WhatsAppLink
-            location="form_success"
-            className="inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#20ba59] px-5 py-2.5 text-sm font-medium text-white transition-all shadow-sm"
-          >
-            <MessageSquare className="h-4 w-4 fill-white stroke-none" />
-            <span>Chat on WhatsApp Now</span>
-          </WhatsAppLink>
-        </div>
+
       </div>
     );
   }
@@ -215,13 +205,6 @@ export function LeadForm({
             <AlertCircle className="h-5 w-5 shrink-0 text-red-600 mt-0.5" />
             <span className="font-medium">{serverError}</span>
           </div>
-          <WhatsAppLink
-            location="form_error"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#20ba59] px-4 py-2.5 text-sm font-medium text-white transition-all shadow-sm"
-          >
-            <MessageSquare className="h-4 w-4 fill-white stroke-none" />
-            <span>Message Us Directly on WhatsApp</span>
-          </WhatsAppLink>
         </div>
       )}
 
@@ -375,7 +358,7 @@ export function LeadForm({
       {/* Consent Line & Guarantees */}
       <div className="pt-1 text-center">
         <p className="text-[12px] text-[#5b6475] leading-relaxed">
-          100% Free · No sales pressure · Replies within 24h via WhatsApp
+          100% Free Â· No sales pressure Â· Replies within 24h via WhatsApp
         </p>
       </div>
     </form>
