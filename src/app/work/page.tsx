@@ -52,12 +52,7 @@ export default async function WorkPage() {
               acquisition, and zero agency fluff.
             </p>
 
-            {siteConfig.proofIsDemo && studies.length > 0 ? (
-              <p className="mt-5 max-w-[620px] rounded-xl border border-[#e5e8ee] bg-[#f5f7fa] px-4 py-3 text-xs leading-relaxed text-[#5b6475] sm:text-[13px]">
-                These are illustrative examples built to demonstrate the format. Verified client
-                results will replace them.
-              </p>
-            ) : null}
+
           </div>
         </Container>
       </section>

@@ -2,7 +2,6 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { ArrowUpRight } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import type { CaseStudy } from "@/content/case-studies";
 import { getCaseStudyImage } from "@/lib/case-studies";
 
@@ -14,7 +13,6 @@ interface CaseStudyCardProps {
 }
 
 export function CaseStudyCard({ item, index = 0, onOpen, className = "" }: CaseStudyCardProps) {
-  const isDemo = item.isDemo || siteConfig.proofIsDemo;
 
   return (
     <article className={`h-full ${className}`}>
@@ -40,16 +38,12 @@ export function CaseStudyCard({ item, index = 0, onOpen, className = "" }: CaseS
           ) : null}
         </div>
 
-        {/* Industry and demo marker */}
+        {/* Industry */}
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-medium uppercase tracking-[0.14em] text-[#3068f9]">
             {item.industry}
           </span>
-          {isDemo ? (
-            <span className="rounded-full border border-[#dce6fb] bg-[#eef3ff] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#1f55e0]">
-              Illustrative example
-            </span>
-          ) : null}
+
         </div>
 
         {/* Client */}

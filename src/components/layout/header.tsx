@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { useConsultation } from "@/components/providers/consultation-provider";
 import { motion, AnimatePresence } from "framer-motion";
 
 const navLinks = [
@@ -18,7 +17,6 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
-  const { openConsultation } = useConsultation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Close the mobile panel on Escape.
@@ -72,14 +70,13 @@ export function Header() {
 
           {/* Single Action Pill Button: Contact -> */}
           <div className="hidden md:flex items-center">
-            <button
-              type="button"
-              onClick={(e) => openConsultation("header", e.currentTarget)}
+            <Link
+              href="/contact"
               className="inline-flex items-center justify-center gap-2 h-10 sm:h-11 px-5 sm:px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium transition-colors duration-200 ease-out cursor-pointer active:scale-[0.98] whitespace-nowrap"
             >
               <span>Contact</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </button>
+            </Link>
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -121,17 +118,14 @@ export function Header() {
                 ))}
               </nav>
               <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    setMobileMenuOpen(false);
-                    openConsultation("header-mobile", e.currentTarget);
-                  }}
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileMenuOpen(false)}
                   className="w-full flex items-center justify-center gap-2 h-11 rounded-full bg-[#3068f9] text-white text-[14px] font-medium"
                 >
                   <span>Contact</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-                </button>
+                </Link>
               </div>
             </motion.div>
           )}

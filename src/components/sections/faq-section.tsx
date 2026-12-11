@@ -1,6 +1,6 @@
 import { Container } from "@/components/ui/container";
 import { PillButton } from "@/components/ui/pill-button";
-import { Plus } from "lucide-react";
+import Accordion5 from "@/components/accordion-5";
 
 const FAQS = [
   {
@@ -58,29 +58,8 @@ export function FaqSection() {
             </div>
           </div>
 
-          {/* Right Column: 7 Columns Accordion */}
-          <div className="lg:col-span-7 flex flex-col divide-y divide-[#e5e8ee] border-t border-b border-[#e5e8ee]">
-            {FAQS.map(({ q, a }, index) => (
-              <details key={q} name="homepage-faq" open={index === 0} className="faq-item group/faq py-5 sm:py-6">
-                <summary className="flex w-full cursor-pointer list-none items-center gap-3 text-left [&::-webkit-details-marker]:hidden">
-                  <span
-                    aria-hidden="true"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f5f7fa] text-[#0b1220] transition-colors duration-200 group-hover/faq:bg-[#eef3ff] group-hover/faq:text-[#3068f9]"
-                  >
-                    <Plus
-                      className="size-4 group-open/faq:rotate-45 motion-safe:transition-transform motion-safe:duration-200"
-                      strokeWidth={1.5}
-                    />
-                  </span>
-                  <span className="text-base font-medium leading-[1.3] text-[#0b1220] transition-colors duration-200 group-hover/faq:text-[#3068f9] sm:text-lg">
-                    {q}
-                  </span>
-                </summary>
-                <p className="pt-3 pr-6 pl-11 text-sm leading-relaxed text-[#5b6475] sm:pt-4 sm:pr-10 sm:text-base">
-                  {a}
-                </p>
-              </details>
-            ))}
+          <div className="lg:col-span-7">
+            <Accordion5 items={FAQS.map(({ q, a }) => ({ question: q, answer: a }))} />
           </div>
         </div>
       </Container>

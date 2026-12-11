@@ -3,7 +3,6 @@
 
 import { Container } from "@/components/ui/container";
 import { motion } from "framer-motion";
-import { siteConfig } from "@/config/site";
 import type { TestimonialView } from "@/lib/testimonials";
 
 const STORIES: TestimonialView[] = [
@@ -64,12 +63,7 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps =
             Our success stories
           </motion.h2>
 
-          {siteConfig.proofIsDemo ? (
-            <p className="mt-4 max-w-xl text-sm leading-[1.6] text-[#5b6475]">
-              Illustrative examples used to demonstrate the layout. Verified client stories will
-              replace these.
-            </p>
-          ) : null}
+
         </div>
 
         {/* 12-Column Stretch Grid: 3 Testimonial Cards */}

@@ -4,18 +4,19 @@
 
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
+import { motion } from "framer-motion";
 import { PillButton } from "@/components/ui/pill-button";
 import { useDialogLightDismiss } from "@/components/ui/use-dialog-light-dismiss";
-import { siteConfig } from "@/config/site";
 import type { CaseStudy } from "@/content/case-studies";
 import { getCaseStudyImage } from "@/lib/case-studies";
 
 type CaseStudyDialogProps = {
   study: CaseStudy | null;
   onClose: () => void;
+  layoutId?: string;
 };
 
-export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
+export function CaseStudyDialog({ study, onClose, layoutId }: CaseStudyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -36,7 +37,6 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
         ? [{ value: study.outcomeMetric, label: "Headline result" }]
         : [];
 
-  const isDemo = Boolean(study && (study.isDemo || siteConfig.proofIsDemo));
 
   return (
     <dialog
@@ -47,7 +47,7 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
       className="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-[#0b1220] p-0 text-white backdrop:bg-[#0b1220]/80"
     >
       {study ? (
-        <div className="max-h-[92dvh] overflow-y-auto">
+        <motion.div layoutId={layoutId} className="max-h-[92dvh] overflow-y-auto bg-[#0b1220]">
           <div className="relative isolate">
             <div className="relative h-56 w-full overflow-hidden sm:h-72 lg:h-80">
               <img
@@ -90,12 +90,6 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
           </div>
 
           <div className="p-6 sm:p-8 lg:p-10">
-            {isDemo ? (
-              <p className="mb-5 inline-flex items-center rounded-full border border-white/15 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-white/64">
-                Illustrative example
-              </p>
-            ) : null}
-
             <p className="max-w-3xl text-base leading-[1.6] text-white/64">{study.whatWeDid}</p>
 
             {metrics.length > 0 ? (
@@ -166,7 +160,7 @@ export function CaseStudyDialog({ study, onClose }: CaseStudyDialogProps) {
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
       ) : null}
     </dialog>
   );

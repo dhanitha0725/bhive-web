@@ -423,22 +423,6 @@ a {
   will-change: transform, opacity;
 }
 
-@supports selector(::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
-  @media (prefers-reduced-motion: no-preference) {
-    .faq-item::details-content {
-      interpolate-size: allow-keywords;
-      block-size: auto;
-      overflow: clip;
-      contain: layout;
-      transition: block-size 200ms ease-out, content-visibility 200ms allow-discrete;
-    }
-
-    .faq-item:not([open])::details-content {
-      block-size: 0;
-    }
-  }
-}
-
 /*
  * Modern modal dialog scroll containment (Modern Web Guidance)
  * overscroll-behavior: contain prevents scroll chaining from modal or backdrop to underlying page.
@@ -464,5 +448,25 @@ dialog::backdrop {
   .animate-rocket,
   .animate-scroll-cue {
     animation: none;
+  }
+}
+
+@keyframes faq-accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+
+@keyframes faq-accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="accordion-content"][data-state="open"] {
+    animation: faq-accordion-down 200ms ease-out;
+  }
+
+  [data-slot="accordion-content"][data-state="closed"] {
+    animation: faq-accordion-up 200ms ease-out;
   }
 }

@@ -1,239 +1,59 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Container } from "@/components/ui/container";
-import { PillButton } from "@/components/ui/pill-button";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { motion } from "framer-motion";
-import { CaseStudyDialog } from "@/components/work/case-study-dialog";
-import { siteConfig } from "@/config/site";
+import { Container } from "@/components/ui/container";
+import { ExpandedCaseStudy } from "@/components/work/expanded-case-study";
 import { caseStudies as fallbackCaseStudies, type CaseStudy } from "@/content/case-studies";
 import { getCaseStudyImage } from "@/lib/case-studies";
 
-interface SelectedWorkSectionProps {
-  caseStudies?: CaseStudy[];
-}
-
-export function SelectedWorkSection({ caseStudies }: SelectedWorkSectionProps = {}) {
+export function SelectedWorkSection({ caseStudies }: { caseStudies?: CaseStudy[] } = {}) {
   const [activeStudy, setActiveStudy] = useState<CaseStudy | null>(null);
+  const instanceId = useId();
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const reducedMotion = useReducedMotion();
+  const items = (caseStudies?.length ? caseStudies : fallbackCaseStudies).filter((item) => item.published).slice(0, 4);
 
-  const items = (caseStudies && caseStudies.length > 0 ? caseStudies : fallbackCaseStudies).filter(
-    (item) => item.published
-  );
-
-  const heroCase = items[0];
-  const secondaryCases = items.slice(1, 4);
-
-  if (!heroCase) return null;
-
-  const heroIsDemo = heroCase.isDemo || siteConfig.proofIsDemo;
+  if (!items.length) return null;
 
   return (
-    <section id="work" className="relative w-full bg-white py-16 sm:py-24 lg:py-28">
+    <section id="work" className="w-full bg-white py-16 sm:py-24 lg:py-28">
       <Container>
-        {/* Section header */}
-        <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between sm:mb-14">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="mb-3 sm:mb-4"
-            >
-              <span className="text-xs font-medium uppercase tracking-[0.15em] text-[#3068f9] sm:text-[13px]">
-                STRATEGY INTO RESULTS
-              </span>
-            </motion.div>
-
-            <motion.h2
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.2, ease: "easeOut", delay: 0.05 }}
-              className="text-3xl font-medium leading-[1.05] tracking-[-0.03em] text-[#0b1220] sm:text-5xl lg:text-[60px]"
-            >
-              Selected work
-            </motion.h2>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.2, ease: "easeOut", delay: 0.1 }}
-            className="flex flex-col gap-3 md:items-end"
-          >
-            <Link
-              href="/work"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[#3068f9] transition-colors hover:text-[#1f55e0] sm:text-base"
-            >
-              <span>View all case studies</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </motion.div>
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6 sm:mb-14">
+          <h2 className="text-3xl font-medium leading-[1.05] tracking-[-0.03em] text-[#0b1220] sm:text-5xl lg:text-[60px]">Selected work</h2>
+          <Link href="/work" className="inline-flex items-center gap-2 text-sm font-medium text-[#3068f9] hover:text-[#1f55e0] sm:text-base">
+            View all case studies <ArrowRight className="size-4" />
+          </Link>
         </div>
-
-        {/* 1. Lead case: image + story card */}
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="relative min-h-[300px] overflow-hidden rounded-2xl border border-[#e5e8ee] bg-[#f5f7fa] sm:min-h-[420px] lg:col-span-8 lg:min-h-[480px]"
-          >
-            <button
-              type="button"
-              onClick={() => setActiveStudy(heroCase)}
-              aria-label={`View the ${heroCase.client} case study`}
-              className="group relative block h-full w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3068f9] focus-visible:ring-offset-4"
-            >
-              <img
-                src={getCaseStudyImage(heroCase)}
-                alt={`${heroCase.client} case study`}
-                loading="lazy"
-                decoding="async"
-                className="block h-full w-full object-cover"
-              />
-              <span className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full bg-[#0b1220] px-4 py-2 text-xs font-medium text-white transition-colors duration-200 group-hover:bg-[#1f55e0]">
-                View case study
-                <ArrowUpRight className="h-4 w-4" />
-              </span>
-            </button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.2, ease: "easeOut", delay: 0.05 }}
-            className="flex flex-col justify-between rounded-2xl bg-[#0b1220] p-6 text-white sm:p-8 lg:col-span-4 lg:p-10"
-          >
-            <div>
-              <div className="mb-3 flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-medium uppercase tracking-[0.15em] text-white/64">
-                  {heroCase.industry}
-                </span>
-                {heroIsDemo ? (
-                  <span className="rounded-full border border-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/64">
-                    Illustrative example
-                  </span>
-                ) : null}
-              </div>
-
-              <h3 className="text-2xl font-medium tracking-tight text-white sm:text-3xl">
-                {heroCase.client}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-white/64 sm:text-base">
-                {heroCase.whatWeDid}
-              </p>
-            </div>
-
-            <div className="mt-8 border-t border-white/10 pt-6">
-              {heroIsDemo ? <p className="mb-2 text-xs text-white/80">Illustrative result</p> : null}
-              <p className="mb-6 text-2xl font-medium tracking-tight text-white sm:text-[32px]">
-                {heroCase.outcomeMetric || heroCase.result}
-              </p>
-
-              <PillButton
-                treatment="filled"
-                onClick={() => setActiveStudy(heroCase)}
-                className="w-full"
-                showArrow
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((item, index) => {
+            return (
+              <motion.button
+                key={item.slug}
+                type="button"
+                layoutId={reducedMotion ? undefined : `${instanceId}-${item.slug}`}
+                onClick={(event) => { triggerRef.current = event.currentTarget; setActiveStudy(item); }}
+                aria-label={`View the ${item.client} case study`}
+                className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#e5e8ee] bg-white text-left transition-colors hover:border-[#3068f9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3068f9]"
               >
-                View full case study
-              </PillButton>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* 2. Supporting cases */}
-        {secondaryCases.length > 0 ? (
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {secondaryCases.map((item, index) => {
-              const isDemo = item.isDemo || siteConfig.proofIsDemo;
-
-              return (
-                <motion.div
-                  key={item.slug}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.2, ease: "easeOut", delay: index * 0.05 }}
-                  className="h-full"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setActiveStudy(item)}
-                    aria-label={`View the ${item.client} case study`}
-                    className="group flex h-full w-full flex-col justify-between rounded-2xl border border-[#e5e8ee] bg-white p-6 text-left transition-colors duration-200 ease-out hover:border-[#c5cbe0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3068f9] focus-visible:ring-offset-4 sm:p-7"
-                  >
-                    <div>
-                      <div className="relative mb-5 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#e5e8ee] bg-[#f5f7fa]">
-                        <img
-                          src={getCaseStudyImage(item, index + 1)}
-                          alt={`${item.client} case study`}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover"
-                        />
-                        {item.outcomeMetric ? (
-                          <span className="absolute right-3 top-3 rounded-full bg-[#0b1220] px-3 py-1 text-xs font-semibold text-white">
-                            {item.outcomeMetric}
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-medium uppercase tracking-[0.14em] text-[#3068f9]">
-                          {item.industry}
-                        </span>
-                        {isDemo ? (
-                          <span className="rounded-full border border-[#dce6fb] bg-[#eef3ff] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#1f55e0]">
-                            Illustrative example
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <h3 className="text-xl font-medium tracking-tight text-[#0b1220] transition-colors duration-200 group-hover:text-[#3068f9] sm:text-[22px]">
-                        {item.client}
-                      </h3>
-
-                      <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[#5b6475]">
-                        {item.challenge}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-[#e5e8ee] pt-5">
-                      <div className="flex flex-wrap gap-1.5">
-                        {(item.scope || []).slice(0, 2).map((scope) => (
-                          <span
-                            key={scope}
-                            className="rounded-md border border-[#e5e8ee] bg-[#f5f7fa] px-2 py-0.5 text-[11px] font-medium text-[#5b6475]"
-                          >
-                            {scope}
-                          </span>
-                        ))}
-                      </div>
-
-                      <span className="ml-2 inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[#0b1220] transition-colors duration-200 group-hover:text-[#3068f9]">
-                        <span>Read case</span>
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    </div>
-                  </button>
+                <motion.div layoutId={reducedMotion ? undefined : `${instanceId}-${item.slug}-image`} className="aspect-[4/3] w-full overflow-hidden bg-[#f5f7fa]">
+                  <img src={getCaseStudyImage(item, index)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]" />
                 </motion.div>
-              );
-            })}
-          </div>
-        ) : null}
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#3068f9]">{item.industry}</p>
+                  <motion.h3 layoutId={reducedMotion ? undefined : `${instanceId}-${item.slug}-title`} className="mt-2 text-xl font-medium tracking-tight text-[#0b1220]">{item.client}</motion.h3>
+                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#5b6475]">{item.challenge}</p>
+                  <span className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-[#0b1220] group-hover:text-[#3068f9]">View case study <ArrowUpRight className="size-4" /></span>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
       </Container>
-
-      <CaseStudyDialog study={activeStudy} onClose={() => setActiveStudy(null)} />
+      <ExpandedCaseStudy imageIndex={Math.max(0, items.findIndex((item) => item.slug === activeStudy?.slug))} triggerRef={triggerRef} study={activeStudy} onClose={() => setActiveStudy(null)} layoutId={activeStudy && !reducedMotion ? `${instanceId}-${activeStudy.slug}` : undefined} />
     </section>
   );
 }
