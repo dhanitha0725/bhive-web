@@ -3,7 +3,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { Dialog } from "radix-ui";
 import type { RefObject } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/components/motion/preference";
 import { X } from "lucide-react";
 import type { CaseStudy } from "@/content/case-studies";
 import { getCaseStudyImage } from "@/lib/case-studies";

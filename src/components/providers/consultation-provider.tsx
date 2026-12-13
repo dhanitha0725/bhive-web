@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, type MouseEvent, type ReactNode } from "react";
+import { motionPreview } from "@/components/motion/preference";
+import { useEffect, createContext, useContext, type MouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import { trackCtaClick } from "@/lib/analytics";
@@ -24,6 +25,15 @@ const ConsultationContext = createContext<ConsultationContextType | undefined>(u
 
 export function ConsultationProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+
+  useEffect(() => {
+    if (!motionPreview) return;
+    document.documentElement.dataset.motionPreview = "";
+    return () => {
+      delete document.documentElement.dataset.motionPreview;
+    };
+  }, []);
+
   const openConsultation: ConsultationContextType["openConsultation"] = (locationOrEvent, _trigger, options) => {
     const location = typeof locationOrEvent === "string" ? locationOrEvent : "unspecified";
     const type = options?.type ?? (location.toLowerCase().includes("audit") ? "growth-audit" : "consultation");
@@ -32,7 +42,7 @@ export function ConsultationProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={motionPreview ? "never" : "user"}>
       <ConsultationContext.Provider value={{ openConsultation }}>{children}</ConsultationContext.Provider>
     </MotionConfig>
   );

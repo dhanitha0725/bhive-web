@@ -13,7 +13,7 @@ export function mapTestimonials(
 ): TestimonialView[] {
   return (raw ?? [])
     .filter((item) => Boolean(item?.author && item?.quote))
-    .map((item, index) => {
+    .map((item) => {
       const quote = item.quote!.trim().replace(/^["“]+/, "").replace(/["”]+$/, "");
       const role = [item.role, item.company].filter(Boolean).join(" · ");
 
@@ -22,7 +22,7 @@ export function mapTestimonials(
         quote: `“${quote}”`,
         author: item.author!,
         role,
-        avatar: item.avatar?.url || `/images/figma/hero-${(index % 4) + 1}.png`,
+        avatar: item.avatar?.url || undefined,
       };
     });
 }

@@ -11,21 +11,18 @@ const STORIES: TestimonialView[] = [
       "“B Hive completely changed how customers see our business. Every decision felt strategic instead of random marketing.”",
     author: "Ashan Fernando",
     role: "Founder - Retail Business",
-    avatar: "/images/figma/hero-1.png",
   },
   {
     quote:
       "“They didn’t just build our store, they built the whole customer acquisition engine. Sales doubled in our first 90 days.”",
     author: "Dinuka Perera",
     role: "Managing Director - Tea & Spices",
-    avatar: "/images/figma/hero-2.png",
   },
   {
     quote:
       "“Clear communication, zero fluff, and actual business results. The best marketing investment we made this year.”",
     author: "Kavinda Silva",
     role: "Co-Founder - Direct-to-Consumer",
-    avatar: "/images/figma/hero-4.png",
   },
 ];
 
@@ -83,15 +80,19 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps =
 
               <div className="mt-8 pt-6 border-t border-[#e5e8ee] flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full overflow-hidden bg-[#f5f7fa] shrink-0 border border-[#e5e8ee]">
-                  <img
-                    src={story.avatar ?? "/images/figma/hero-1.png"}
+                  {story.avatar ? <img
+                    src={story.avatar}
                     alt={story.author}
                     width={48}
                     height={48}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover"
-                  />
+                  /> : (
+                    <span aria-hidden="true" className="grid h-full place-items-center bg-[#eef3ff] font-medium text-[#0b4cc4]">
+                      {story.author.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <p className="text-[15px] font-medium text-[#0b1220]">

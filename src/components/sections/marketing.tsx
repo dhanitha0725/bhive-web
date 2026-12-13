@@ -47,7 +47,7 @@ export function PageHero({
 
               <WhatsAppLink
                 location="page_hero"
-                className="inline-flex items-center justify-center gap-2 h-13 sm:h-[60px] px-6 sm:px-8 rounded-full border border-[#e5e8ee] bg-white hover:border-[#c5cbe0] hover:bg-[#f5f7fa] text-[15px] font-medium text-[#0b1220] transition-colors duration-200 w-full sm:w-auto"
+                className="action-pill inline-flex items-center justify-center gap-2 h-13 sm:h-[60px] px-6 sm:px-8 rounded-full border border-[#e5e8ee] bg-white hover:border-[#c5cbe0] hover:bg-[#f5f7fa] text-[15px] font-medium text-[#0b1220] transition-colors duration-200 w-full sm:w-auto"
               >
                 <MessageSquare className="h-4 w-4 text-[#3068f9]" strokeWidth={1.75} />
                 <span>WhatsApp us</span>

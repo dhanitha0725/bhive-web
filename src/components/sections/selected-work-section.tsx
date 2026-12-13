@@ -3,7 +3,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/components/motion/preference";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { ExpandedCaseStudy } from "@/components/work/expanded-case-study";

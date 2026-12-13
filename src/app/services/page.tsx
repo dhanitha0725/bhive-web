@@ -1,7 +1,7 @@
 import { Container } from "@/components/ui/container";
 import { createMetadata } from "@/seo/metadata";
 import { client } from "@/sanity/client";
-import { getImageSrcAndSrcSet } from "@/sanity/image";
+import { ServiceImage, serviceImageUrl } from "@/components/sections/service-image";
 import { SERVICES_QUERY } from "@/sanity/queries";
 import type { SanityImageSource } from "@sanity/image-url";
 
@@ -34,20 +34,30 @@ export default async function ServicesPage() {
           </p>
         </header>
         <div className="pb-20 sm:pb-28">
-          {services.filter((service) => service.name && service.slug).map((service, index) => {
-            const image = service.image ? getImageSrcAndSrcSet(service.image) : null;
-            return (
-              <section key={service._id} id={service.slug!} className="grid scroll-mt-24 items-center gap-7 border-t border-[#e5e8ee] py-12 sm:gap-12 sm:py-20 md:grid-cols-2 lg:gap-20">
-                <div className={`aspect-[4/3] overflow-hidden rounded-2xl bg-[#f5f7fa] ${index % 2 ? "md:order-2" : ""}`}>
-                  {image && <img src={image.url} srcSet={image.srcSet} sizes="(min-width: 768px) 50vw, 100vw" alt="" loading="lazy" className="block h-full w-full object-cover" />}
-                </div>
-                <div className="max-w-xl">
-                  <h2 className="text-3xl font-medium leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-6xl">{service.name}</h2>
-                  {service.description && <p className="mt-5 text-base leading-relaxed text-[#5b6475] sm:mt-7 sm:text-lg">{service.description}</p>}
-                </div>
-              </section>
-            );
-          })}
+          {services
+            .filter((service) => service.name && service.slug)
+            .map((service, index) => {
+              const image = serviceImageUrl(service.slug, service.image);
+              return (
+                <section
+                  key={service._id}
+                  id={service.slug!}
+                  className="grid scroll-mt-24 items-center gap-7 border-t border-[#e5e8ee] py-12 sm:gap-12 sm:py-20 md:grid-cols-2 lg:gap-20"
+                >
+                  {image && <ServiceImage src={image} index={index} />}
+                  <div className="max-w-xl">
+                    <h2 className="text-3xl font-medium leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-6xl">
+                      {service.name}
+                    </h2>
+                    {service.description && (
+                      <p className="mt-5 text-base leading-relaxed text-[#5b6475] sm:mt-7 sm:text-lg">
+                        {service.description}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
         </div>
       </Container>
     </div>

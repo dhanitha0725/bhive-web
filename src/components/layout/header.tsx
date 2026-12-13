@@ -30,7 +30,7 @@ export function Header() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 w-full border-b border-[#e5e8ee] bg-white">
+    <header className="site-header fixed inset-x-0 top-0 z-50 w-full border-b border-[#e5e8ee] bg-white">
       <Container>
         <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20">
           {/* Brand Logo */}
@@ -72,7 +72,7 @@ export function Header() {
           <div className="hidden md:flex items-center">
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center gap-2 h-10 sm:h-11 px-5 sm:px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium transition-colors duration-200 ease-out cursor-pointer active:scale-[0.98] whitespace-nowrap"
+              className="action-pill inline-flex items-center justify-center gap-2 h-10 sm:h-11 px-5 sm:px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium transition-colors duration-200 ease-out cursor-pointer whitespace-nowrap"
             >
               <span>Contact</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />

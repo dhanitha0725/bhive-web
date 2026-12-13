@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { PillButton } from "@/components/ui/pill-button";
 import Accordion5 from "@/components/accordion-5";
@@ -39,12 +40,12 @@ export function FaqSection() {
               </span>
             </div>
 
-            <h2
+            <Reveal as="h2"
               id="faq-heading"
               className="text-3xl sm:text-5xl lg:text-[56px] font-medium tracking-[-0.03em] leading-[1.05] text-[#0b1220]"
             >
               Frequently Asked Questions
-            </h2>
+            </Reveal>
 
             <div className="mt-8 sm:mt-12">
               <PillButton

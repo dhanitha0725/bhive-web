@@ -7,23 +7,13 @@ import {
 
 type SanityCaseStudy = CASE_STUDIES_QUERY_RESULT[number];
 
-const FALLBACK_IMAGES: Record<string, string> = {
-  halegrove: "/images/figma/case-halegrove.png",
-  "retail-brand-growth": "/images/hero/hero-showcase-1.png",
-  "hospitality-booking-growth": "/images/hero/hero-showcase-2.png",
-  "b2b-services-growth": "/images/hero/hero-showcase-3.png",
-};
-
-const HERO_FALLBACKS = [
-  "/images/figma/case-halegrove.png",
-  "/images/hero/hero-showcase-1.png",
-  "/images/hero/hero-showcase-2.png",
-  "/images/hero/hero-showcase-3.png",
-];
+const demoImages = localCaseStudies.flatMap((study) => study.image ? [study.image] : []);
 
 export function getCaseStudyImage(item: Pick<CaseStudy, "slug" | "image">, index = 0): string {
   if (item.image) return item.image;
-  return FALLBACK_IMAGES[item.slug] ?? HERO_FALLBACKS[index % HERO_FALLBACKS.length]!;
+  return localCaseStudies.find((study) => study.slug === item.slug)?.image
+    ?? demoImages[index % demoImages.length]
+    ?? "/images/editorial/brand-identity.webp";
 }
 
 function mapResults(raw: SanityCaseStudy["results"]): CaseStudyMetric[] {

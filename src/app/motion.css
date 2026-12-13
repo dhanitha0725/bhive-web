@@ -1,0 +1,145 @@
+@keyframes arrive {
+  from {
+    opacity: 0.25;
+    translate: 0 var(--reveal-y, 9px);
+  }
+}
+
+@keyframes sign {
+  from {
+    clip-path: inset(-30% 110% -45% -10%);
+  }
+  to {
+    clip-path: inset(-30% -15% -45% -10%);
+  }
+}
+
+@keyframes underline {
+  from {
+    stroke-dashoffset: 270;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes reading-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.action-pill {
+  transition:
+    background-color 180ms,
+    border-color 180ms,
+    color 180ms,
+    scale 140ms ease-out;
+}
+
+.action-pill:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+:root {
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#main-content h1 {
+  animation: arrive 360ms var(--ease-arrive);
+}
+
+.hero-signature {
+  animation: sign 460ms 90ms cubic-bezier(0.45, 0, 0.25, 1) backwards;
+}
+
+.hero-signature svg:first-of-type path {
+  stroke-dasharray: 270;
+  animation: underline 290ms 400ms ease-out backwards;
+}
+
+.hero-signature svg:first-of-type path + path {
+  animation-delay: 490ms;
+  animation-name: underline-return;
+}
+
+@keyframes underline-return {
+  from {
+    stroke-dashoffset: -270;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+[data-reveal="waiting"]:not(:focus-within) {
+  opacity: 0;
+}
+
+[data-reveal="enter"] {
+  animation: arrive 460ms var(--ease-arrive) var(--reveal-delay) backwards;
+}
+
+[data-reveal]:focus-within {
+  opacity: 1;
+  animation: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .site-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--color-primary);
+    transform-origin: left;
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+.action-pill:active:not(:disabled) {
+  scale: 0.975;
+  transition-duration: 90ms;
+}
+
+.action-pill > .lucide-arrow-right {
+  transition:
+    translate 240ms var(--ease-arrive),
+    color 180ms;
+}
+
+.action-pill:focus-visible > .lucide-arrow-right {
+  translate: 3px;
+}
+
+@media (hover: hover) {
+  .action-pill:hover:not(:disabled) > .lucide-arrow-right {
+    translate: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion-preview]) {
+    #main-content h1,
+    .hero-signature,
+    .hero-signature svg:first-of-type path,
+    [data-reveal] {
+      animation: none;
+      opacity: 1;
+    }
+    .site-header::after {
+      content: none;
+    }
+    .action-pill:active:not(:disabled) {
+      scale: none;
+    }
+    .action-pill:is(:hover, :focus-visible) > .lucide-arrow-right {
+      translate: none;
+    }
+  }
+}

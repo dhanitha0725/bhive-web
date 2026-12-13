@@ -52,7 +52,7 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
           {/* Background Image Texture */}
           <div
             className="absolute inset-0 z-0 bg-cover bg-center opacity-20 mix-blend-luminosity pointer-events-none"
-            style={{ backgroundImage: `url('/images/figma/service-strategy.png')` }}
+            style={{ backgroundImage: `url('/images/editorial/business-strategy.webp')` }}
           />
 
           {/* Gradient Overlay for high-contrast typography readability */}
