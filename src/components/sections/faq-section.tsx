@@ -1,10 +1,7 @@
-"use client";
-
-import React, { useState } from "react";
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { PillButton } from "@/components/ui/pill-button";
-import { Plus } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import Accordion5 from "@/components/accordion-5";
 
 const FAQS = [
   {
@@ -30,40 +27,25 @@ const FAQS = [
 ];
 
 export function FaqSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const toggle = (idx: number) => {
-    setOpenIndex(openIndex === idx ? null : idx);
-  };
-
   return (
-    <section id="faq" className="relative w-full py-16 sm:py-24 lg:py-28 bg-white">
+    <section id="faq" aria-labelledby="faq-heading" className="relative w-full py-16 sm:py-24 lg:py-28 bg-white">
       <Container>
         {/* 12-Column Stretch Grid: 5 Cols Left (Header + CTA) + 7 Cols Right (Accordion) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
           {/* Left Column: 5 Columns */}
           <div className="lg:col-span-5 flex flex-col items-start">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="mb-3 sm:mb-4"
-            >
+            <div className="mb-3 sm:mb-4">
               <span className="text-xs sm:text-[13px] font-medium tracking-[0.15em] text-[#3068f9] uppercase">
                 GOOD QUESTIONS
               </span>
-            </motion.div>
+            </div>
 
-            <motion.h2
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.2, ease: "easeOut", delay: 0.05 }}
+            <Reveal as="h2"
+              id="faq-heading"
               className="text-3xl sm:text-5xl lg:text-[56px] font-medium tracking-[-0.03em] leading-[1.05] text-[#0b1220]"
             >
               Frequently Asked Questions
-            </motion.h2>
+            </Reveal>
 
             <div className="mt-8 sm:mt-12">
               <PillButton
@@ -77,50 +59,8 @@ export function FaqSection() {
             </div>
           </div>
 
-          {/* Right Column: 7 Columns Accordion */}
-          <div className="lg:col-span-7 flex flex-col divide-y divide-[#e5e8ee] border-t border-b border-[#e5e8ee]">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openIndex === idx;
-              return (
-                <div key={idx} className="py-5 sm:py-6">
-                  <button
-                    type="button"
-                    onClick={() => toggle(idx)}
-                    className="w-full flex items-center justify-between text-left gap-4 cursor-pointer group"
-                    aria-expanded={isOpen}
-                  >
-                    <span className="text-base sm:text-lg font-medium text-[#0b1220] group-hover:text-[#3068f9] transition-colors duration-200 leading-[1.3]">
-                      {faq.q}
-                    </span>
-
-                    <span className="w-8 h-8 rounded-full bg-[#f5f7fa] flex items-center justify-center shrink-0 text-[#0b1220] group-hover:bg-[#eef3ff] group-hover:text-[#3068f9] transition-colors duration-200">
-                      <Plus
-                        className={`h-4 w-4 transition-transform duration-200 ease-out ${
-                          isOpen ? "rotate-45" : ""
-                        }`}
-                        strokeWidth={1.5}
-                      />
-                    </span>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="overflow-hidden"
-                      >
-                        <p className="pt-3 sm:pt-4 text-sm sm:text-base text-[#5b6475] leading-relaxed pr-6 sm:pr-10">
-                          {faq.a}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
+          <div className="lg:col-span-7">
+            <Accordion5 items={FAQS.map(({ q, a }) => ({ question: q, answer: a }))} />
           </div>
         </div>
       </Container>

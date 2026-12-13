@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useConsultation } from "@/components/providers/consultation-provider";
+import { trackCtaClick } from "@/lib/analytics";
 
 type Treatment = "primary" | "outline" | "filled" | "faded" | "secondary" | "white" | "dark";
 
@@ -36,7 +36,6 @@ export function PillButton({
   type = "button",
   disabled = false,
 }: PillButtonProps) {
-  const { openConsultation } = useConsultation();
   const activeStyle = treatment || variant;
 
   const treatmentStyles: Record<Treatment, string> = {
@@ -60,24 +59,21 @@ export function PillButton({
       "bg-[#0b1220] text-white hover:bg-[#162035]",
   };
 
-  const baseClasses = `group inline-flex items-center justify-center gap-2.5 h-13 sm:h-[60px] px-6 sm:px-8 rounded-full text-[15px] font-medium whitespace-nowrap shrink-0 transition-colors duration-200 ease-out select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 ${
+  const baseClasses = `action-pill group inline-flex items-center justify-center gap-2.5 h-13 sm:h-[60px] px-6 sm:px-8 rounded-full text-[15px] font-medium whitespace-nowrap shrink-0 transition-colors duration-200 ease-out select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 ${
     treatmentStyles[activeStyle] || treatmentStyles.primary
   } ${className}`;
 
-  if (isConsultation) {
+  if (isConsultation && !disabled) {
+    const isAudit = consultationType === "growth-audit" || (!consultationType && consultationLocation.toLowerCase().includes("audit"));
     return (
-      <button
-        type="button"
-        onClick={(e) => {
-          onClick?.();
-          openConsultation(consultationLocation, e.currentTarget, { type: consultationType });
-        }}
+      <Link
+        href={isAudit ? "/contact?type=growth-audit" : "/contact"}
+        onClick={() => { onClick?.(); trackCtaClick(consultationLocation); }}
         className={baseClasses}
-        disabled={disabled}
       >
         <span>{children}</span>
-        {showArrow && <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1" strokeWidth={1.5} />}
-      </button>
+        {showArrow && <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out" strokeWidth={1.5} />}
+      </Link>
     );
   }
 
@@ -85,7 +81,7 @@ export function PillButton({
     return (
       <Link href={href} className={baseClasses}>
         <span>{children}</span>
-        {showArrow && <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1" strokeWidth={1.5} />}
+        {showArrow && <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out" strokeWidth={1.5} />}
       </Link>
     );
   }
@@ -98,7 +94,7 @@ export function PillButton({
       disabled={disabled}
     >
       <span>{children}</span>
-      {showArrow && <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1" strokeWidth={1.5} />}
+      {showArrow && <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out" strokeWidth={1.5} />}
     </button>
   );
 }

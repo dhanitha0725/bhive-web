@@ -18,23 +18,15 @@ export const service = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'problemSolved',
+      name: 'description',
       type: 'text',
       rows: 3,
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'scope',
-      title: 'What is included',
-      type: 'array',
-      of: [{ type: 'string' }],
-      validation: (rule) => rule.min(1),
-    }),
-    defineField({
-      name: 'outcome',
-      type: 'text',
-      rows: 3,
-      validation: (rule) => rule.required(),
+      name: 'image',
+      type: 'image',
+      options: { hotspot: true },
     }),
     defineField({
       name: 'order',
@@ -54,6 +46,6 @@ export const service = defineType({
     },
   ],
   preview: {
-    select: { title: 'name', subtitle: 'problemSolved' },
+    select: { title: 'name', subtitle: 'description' },
   },
 })

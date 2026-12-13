@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { useConsultation } from "@/components/providers/consultation-provider";
 import { motion, AnimatePresence } from "framer-motion";
 
 const navLinks = [
@@ -18,30 +17,20 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
-  const { openConsultation } = useConsultation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const isHomePage = pathname === "/";
 
+  // Close the mobile panel on Escape.
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 48);
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const showHeader = !isHomePage || scrolled || mobileMenuOpen;
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 ease-out ${
-        showHeader
-          ? "translate-y-0 opacity-100 bg-white/95 backdrop-blur-sm border-b border-[#e5e8ee]"
-          : "-translate-y-full opacity-0 pointer-events-none border-b border-transparent"
-      }`}
-    >
+    <header className="site-header fixed inset-x-0 top-0 z-50 w-full border-b border-[#e5e8ee] bg-white">
       <Container>
         <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20">
           {/* Brand Logo */}
@@ -53,6 +42,8 @@ export function Header() {
             <img
               src="/images/figma/bhive-logo.png"
               alt="BHive"
+              width={131}
+              height={46}
               className="h-7 sm:h-8 w-auto object-contain block"
             />
           </Link>
@@ -79,14 +70,13 @@ export function Header() {
 
           {/* Single Action Pill Button: Contact -> */}
           <div className="hidden md:flex items-center">
-            <button
-              type="button"
-              onClick={(e) => openConsultation("header", e.currentTarget)}
-              className="inline-flex items-center justify-center gap-2 h-10 sm:h-11 px-5 sm:px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium transition-colors duration-200 ease-out cursor-pointer active:scale-[0.98] whitespace-nowrap"
+            <Link
+              href="/contact"
+              className="action-pill inline-flex items-center justify-center gap-2 h-10 sm:h-11 px-5 sm:px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium transition-colors duration-200 ease-out cursor-pointer whitespace-nowrap"
             >
               <span>Contact</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </button>
+            </Link>
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -94,8 +84,10 @@ export function Header() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label="Toggle mobile menu"
-              className="p-2 rounded-full text-[#0b1220] hover:bg-[#f5f7fa] transition-colors"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-panel"
+              className="p-3 rounded-full text-[#0b1220] hover:bg-[#f5f7fa] transition-colors"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -106,13 +98,14 @@ export function Header() {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
+              id="mobile-nav-panel"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="md:hidden overflow-hidden border-t border-[#e5e8ee] py-4 space-y-3"
             >
-              <div className="flex flex-col space-y-2">
+              <nav aria-label="Mobile Navigation" className="flex flex-col space-y-2">
                 {navLinks.map((item) => (
                   <Link
                     key={item.label}
@@ -123,19 +116,16 @@ export function Header() {
                     {item.label}
                   </Link>
                 ))}
-              </div>
+              </nav>
               <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    setMobileMenuOpen(false);
-                    openConsultation("header-mobile", e.currentTarget);
-                  }}
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileMenuOpen(false)}
                   className="w-full flex items-center justify-center gap-2 h-11 rounded-full bg-[#3068f9] text-white text-[14px] font-medium"
                 >
                   <span>Contact</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-                </button>
+                </Link>
               </div>
             </motion.div>
           )}

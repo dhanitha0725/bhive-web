@@ -1,93 +1,60 @@
 "use client";
+
 /* eslint-disable @next/next/no-img-element */
-
-import React from "react";
-import { Container } from "@/components/ui/container";
-import { PillButton } from "@/components/ui/pill-button";
+import { useId, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
+import { useReducedMotion } from "@/components/motion/preference";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { Container } from "@/components/ui/container";
+import { ExpandedCaseStudy } from "@/components/work/expanded-case-study";
+import { caseStudies as fallbackCaseStudies, type CaseStudy } from "@/content/case-studies";
+import { getCaseStudyImage } from "@/lib/case-studies";
 
-export function SelectedWorkSection() {
+export function SelectedWorkSection({ caseStudies }: { caseStudies?: CaseStudy[] } = {}) {
+  const [activeStudy, setActiveStudy] = useState<CaseStudy | null>(null);
+  const instanceId = useId();
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const reducedMotion = useReducedMotion();
+  const items = (caseStudies?.length ? caseStudies : fallbackCaseStudies).filter((item) => item.published).slice(0, 4);
+
+  if (!items.length) return null;
+
   return (
-    <section id="work" className="relative w-full py-16 sm:py-24 lg:py-28 bg-white">
+    <section id="work" className="w-full bg-white py-16 sm:py-24 lg:py-28">
       <Container>
-        {/* Section Header */}
-        <div className="mb-10 sm:mb-14">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="mb-3 sm:mb-4"
-          >
-            <span className="text-xs sm:text-[13px] font-medium tracking-[0.15em] text-[#3068f9] uppercase">
-              STRATEGY INTO RESULTS
-            </span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.2, ease: "easeOut", delay: 0.05 }}
-            className="text-3xl sm:text-5xl lg:text-[60px] font-medium tracking-[-0.03em] leading-[1.05] text-[#0b1220]"
-          >
-            Selected work
-          </motion.h2>
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6 sm:mb-14">
+          <h2 className="text-3xl font-medium leading-[1.05] tracking-[-0.03em] text-[#0b1220] sm:text-5xl lg:text-[60px]">Selected work</h2>
+          <Link href="/work" className="inline-flex items-center gap-2 text-sm font-medium text-[#3068f9] hover:text-[#1f55e0] sm:text-base">
+            View all case studies <ArrowRight className="size-4" />
+          </Link>
         </div>
-
-        {/* 12-Column Stretch Grid: 8 Cols Left (Image) + 4 Cols Right (Story Card) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left Column: 8 Columns */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="lg:col-span-8 relative rounded-2xl overflow-hidden bg-[#f5f7fa] border border-[#e5e8ee] min-h-[300px] sm:min-h-[420px] lg:min-h-[480px]"
-          >
-            <img
-              src="/images/figma/case-halegrove.png"
-              alt="Halegrove Case Study"
-              className="w-full h-full object-cover block"
-            />
-          </motion.div>
-
-          {/* Right Column: 4 Columns (Dark Ink Card #0B1220) */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.2, ease: "easeOut", delay: 0.05 }}
-            className="lg:col-span-4 rounded-2xl bg-[#0b1220] p-6 sm:p-8 lg:p-10 flex flex-col justify-between text-white"
-          >
-            {/* Top Story */}
-            <div>
-              <h3 className="text-2xl sm:text-3xl font-medium tracking-tight text-white">
-                Halegrove
-              </h3>
-              <p className="mt-3 text-sm sm:text-base text-white/64 leading-relaxed">
-                Rebuilt the creative testing engine and consolidated spend around three hero angles.
-              </p>
-            </div>
-
-            {/* Bottom Outcome & Action */}
-            <div className="mt-8 pt-6 border-t border-white/10">
-              <p className="text-2xl sm:text-[32px] font-medium tracking-tight text-white mb-6">
-                x3 Sale Growth
-              </p>
-
-              <PillButton
-                treatment="filled"
-                href="/work"
-                className="w-full"
-                showArrow
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((item, index) => {
+            return (
+              <motion.button
+                key={item.slug}
+                type="button"
+                layoutId={reducedMotion ? undefined : `${instanceId}-${item.slug}`}
+                onClick={(event) => { triggerRef.current = event.currentTarget; setActiveStudy(item); }}
+                aria-label={`View the ${item.client} case study`}
+                className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#e5e8ee] bg-white text-left transition-colors hover:border-[#3068f9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3068f9]"
               >
-                View full case study
-              </PillButton>
-            </div>
-          </motion.div>
+                <motion.div layoutId={reducedMotion ? undefined : `${instanceId}-${item.slug}-image`} className="aspect-[4/3] w-full overflow-hidden bg-[#f5f7fa]">
+                  <img src={getCaseStudyImage(item, index)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]" />
+                </motion.div>
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#3068f9]">{item.industry}</p>
+                  <motion.h3 layoutId={reducedMotion ? undefined : `${instanceId}-${item.slug}-title`} className="mt-2 text-xl font-medium tracking-tight text-[#0b1220]">{item.client}</motion.h3>
+                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#5b6475]">{item.challenge}</p>
+                  <span className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-[#0b1220] group-hover:text-[#3068f9]">View case study <ArrowUpRight className="size-4" /></span>
+                </div>
+              </motion.button>
+            );
+          })}
         </div>
       </Container>
+      <ExpandedCaseStudy imageIndex={Math.max(0, items.findIndex((item) => item.slug === activeStudy?.slug))} triggerRef={triggerRef} study={activeStudy} onClose={() => setActiveStudy(null)} layoutId={activeStudy && !reducedMotion ? `${instanceId}-${activeStudy.slug}` : undefined} />
     </section>
   );
 }

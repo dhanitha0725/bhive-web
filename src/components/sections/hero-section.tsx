@@ -1,31 +1,24 @@
 "use client";
 
+import { motionPreference } from "@/components/motion/preference";
+
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
 import { useConsultation } from "@/components/providers/consultation-provider";
 
-// 16 tall showcase cards playing as a continuous panoramic cylindrical series
-// so even wide/ultrawide desktop viewports remain filled edge-to-edge.
-const SHOWCASE_CARDS = [
-  { id: "c1", src: "/images/figma/hero-1.png", alt: "BHive retail strategy showcase 1", title: "Retail Strategy" },
-  { id: "c2", src: "/images/figma/hero-2.png", alt: "BHive brand delivery showcase 2", title: "In-Store Experience" },
-  { id: "c3", src: "/images/figma/hero-3.png", alt: "BHive marketing campaign showcase 3", title: "Brand Identity" },
-  { id: "c4", src: "/images/figma/hero-4.png", alt: "BHive customer connection showcase 4", title: "Customer Connection" },
-  { id: "c5", src: "/images/figma/service-strategy.png", alt: "BHive commercial strategy showcase 5", title: "Growth Strategy" },
-  { id: "c6", src: "/images/figma/case-halegrove.png", alt: "BHive commercial execution showcase 6", title: "Digital Delivery" },
-  { id: "c7", src: "/images/figma/hero-1.png", alt: "BHive retail strategy showcase 7", title: "Commercial Reach" },
-  { id: "c8", src: "/images/figma/hero-2.png", alt: "BHive brand delivery showcase 8", title: "Customer Trust" },
-  { id: "c9", src: "/images/figma/hero-3.png", alt: "BHive marketing campaign showcase 9", title: "Brand Loyalty" },
-  { id: "c10", src: "/images/figma/hero-4.png", alt: "BHive customer connection showcase 10", title: "Conversion Systems" },
-  { id: "c11", src: "/images/figma/service-strategy.png", alt: "BHive commercial strategy showcase 11", title: "Growth Systems" },
-  { id: "c12", src: "/images/figma/case-halegrove.png", alt: "BHive commercial execution showcase 12", title: "Performance" },
-  { id: "c13", src: "/images/figma/hero-1.png", alt: "BHive retail strategy showcase 13", title: "Market Positioning" },
-  { id: "c14", src: "/images/figma/hero-2.png", alt: "BHive brand delivery showcase 14", title: "Brand Delivery" },
-  { id: "c15", src: "/images/figma/hero-3.png", alt: "BHive marketing campaign showcase 15", title: "Visual Identity" },
-  { id: "c16", src: "/images/figma/hero-4.png", alt: "BHive customer connection showcase 16", title: "Customer Growth" },
-];
+// Concept imagery, repeated around the cylinder to cover ultrawide screens.
+const gallery = [
+  "business-strategy",
+  "marketing-strategy",
+  "architecture",
+  "portrait",
+  "website",
+  "brand-identity",
+  "citrus",
+  "content-social",
+].map((name) => `/images/editorial/hero-${name}.webp`);
+const SHOWCASE_CARDS = [...gallery, ...gallery];
 
 const CARD_COUNT = SHOWCASE_CARDS.length;
 const PITCH = 196; // 196u pitch
@@ -41,8 +34,8 @@ const SURFACE_H = BASE_H * RASTER_SCALE;
 const SURFACE_RADIUS = 15 * RASTER_SCALE;
 const SURFACE_BORDER = 1 * RASTER_SCALE;
 const PERSPECTIVE = 600;
-const AUTO_SCROLL_SPEED = 50; // u per second
-const MOBILE_MARQUEE_SPEED = 40; // px per second
+const AUTO_SCROLL_SPEED = 33; // u per second
+const MOBILE_MARQUEE_SPEED = 26; // px per second
 const MOBILE_MARQUEE_STOP = 5; // px per second
 
 /**
@@ -81,6 +74,29 @@ function computeGeometry(t: number, centerX: number, curveRadius: number) {
     angle,
     scaleX: flatWidth / (BASE_W * cos),
     scaleY: (((hLeft + hRight) / 2) * (1 - u * u)) / BASE_H,
+  };
+}
+
+// Only the visible gallery needs a frame loop. Reset elapsed time on resume.
+function runGallery(element: HTMLElement, render: (dt: number) => void) {
+  let frame = 0;
+  let lastTime = 0;
+  const tick = (now: number) => {
+    render(Math.min((now - lastTime) / 1000, 0.1));
+    lastTime = now;
+    frame = requestAnimationFrame(tick);
+  };
+  const observer = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame);
+    if (entry.isIntersecting) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  });
+  observer.observe(element);
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
   };
 }
 
@@ -137,142 +153,6 @@ export function HeroSection() {
 
   const [isGrabbing, setIsGrabbing] = useState(false);
   const [mobileGrabbing, setMobileGrabbing] = useState(false);
-
-  // Hero loading curtain state: waits until card geometry, fonts, and above-the-fold
-  // hero images are ready (capped by a hard fallback timer) for a seamless reveal.
-  const [heroReady, setHeroReady] = useState(false);
-  const [loaderMounted, setLoaderMounted] = useState(true);
-  const readinessRef = useRef({
-    geometry: false,
-    fonts: false,
-    images: false,
-    resolved: false,
-  });
-  const loadedDesktopIndicesRef = useRef<Set<number>>(new Set());
-  const loadedMobileIndicesRef = useRef<Set<number>>(new Set());
-
-  const tryRevealHero = useCallback(() => {
-    const r = readinessRef.current;
-    if (r.resolved) return;
-    if (r.geometry && r.fonts && r.images) {
-      r.resolved = true;
-      requestAnimationFrame(() => {
-        setHeroReady(true);
-      });
-    }
-  }, []);
-
-  const syncCriticalImagesStatus = useCallback(() => {
-    if (readinessRef.current.images) return;
-    const isDesktop = typeof window !== "undefined" ? window.innerWidth >= 768 : true;
-
-    if (isDesktop) {
-      let readyCount = 0;
-      for (let i = 0; i < 6; i++) {
-        const img = cardImgsRef.current[i];
-        if ((img && img.complete && img.naturalWidth > 0) || loadedDesktopIndicesRef.current.has(i)) {
-          readyCount++;
-        }
-      }
-      if (readyCount >= 6) {
-        readinessRef.current.images = true;
-        tryRevealHero();
-      }
-    } else {
-      let readyCount = 0;
-      for (let i = 0; i < 4; i++) {
-        const img = mobileImgsRef.current[i];
-        if ((img && img.complete && img.naturalWidth > 0) || loadedMobileIndicesRef.current.has(i)) {
-          readyCount++;
-        }
-      }
-      if (readyCount >= 4) {
-        readinessRef.current.images = true;
-        tryRevealHero();
-      }
-    }
-  }, [tryRevealHero]);
-
-  const markDesktopImageReady = useCallback(
-    (index: number) => {
-      if (index >= 6) return;
-      loadedDesktopIndicesRef.current.add(index);
-      syncCriticalImagesStatus();
-    },
-    [syncCriticalImagesStatus]
-  );
-
-  const markMobileImageReady = useCallback(
-    (copy: number, index: number) => {
-      if (copy !== 0 || index >= 4) return;
-      loadedMobileIndicesRef.current.add(index);
-      syncCriticalImagesStatus();
-    },
-    [syncCriticalImagesStatus]
-  );
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const jumpedToSection = Boolean(window.location.hash) || window.scrollY > 80;
-
-    if (reducedMotion || jumpedToSection) {
-      readinessRef.current = { geometry: true, fonts: true, images: true, resolved: true };
-      const raf = requestAnimationFrame(() => {
-        setHeroReady(true);
-        setLoaderMounted(false);
-      });
-      return () => cancelAnimationFrame(raf);
-    }
-
-    let cancelled = false;
-
-    const markGeometryAndImages = () => {
-      if (cancelled) return;
-      readinessRef.current.geometry = true;
-      syncCriticalImagesStatus();
-      tryRevealHero();
-    };
-
-    const initRaf = requestAnimationFrame(markGeometryAndImages);
-
-    const fontReadyPromise =
-      document.fonts && document.fonts.ready
-        ? Promise.race([
-            document.fonts.ready,
-            new Promise<void>((resolve) => window.setTimeout(resolve, 900)),
-          ])
-        : Promise.resolve();
-
-    void fontReadyPromise.then(() => {
-      if (cancelled) return;
-      readinessRef.current.fonts = true;
-      syncCriticalImagesStatus();
-      tryRevealHero();
-    });
-
-    // Hard safety cap so slow networks or blocked requests never stall the page.
-    const safetyTimer = window.setTimeout(() => {
-      if (cancelled || readinessRef.current.resolved) return;
-      readinessRef.current = { geometry: true, fonts: true, images: true, resolved: true };
-      setHeroReady(true);
-    }, 2200);
-
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(initRaf);
-      window.clearTimeout(safetyTimer);
-    };
-  }, [syncCriticalImagesStatus, tryRevealHero]);
-
-  useEffect(() => {
-    if (!heroReady || !loaderMounted) return;
-    const unmountTimer = window.setTimeout(() => {
-      setLoaderMounted(false);
-    }, 520);
-    return () => window.clearTimeout(unmountTimer);
-  }, [heroReady, loaderMounted]);
 
   // Measure the full-width desktop showcase band and compute its scale factor so
   // the tallest edge cards fit cleanly inside the remaining hero viewport height.
@@ -359,12 +239,15 @@ export function HeroSection() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const band = cardsContainerRef.current;
+    if (!band) return;
+    const motionQuery = motionPreference();
     scrollState.current.reducedMotion = motionQuery.matches;
 
     const handleMotionChange = (e: MediaQueryListEvent) => {
       scrollState.current.reducedMotion = e.matches;
       if (e.matches) {
+        animState.current.velocity = mobileState.current.velocity = 0;
         scrollState.current.target = 0;
         scrollState.current.current = 0;
       }
@@ -379,8 +262,6 @@ export function HeroSection() {
       const h = Math.max(scrollState.current.heroHeight, 1);
       scrollState.current.target = Math.min(Math.max(window.scrollY / h, 0), 1);
     };
-
-    const band = cardsContainerRef.current;
 
     measureDesktopBand();
     updateScrollTarget();
@@ -409,16 +290,13 @@ export function HeroSection() {
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("scroll", updateScrollTarget, { passive: true });
 
-    let lastTime = performance.now();
-    let rafId: number;
-
-    const loop = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.1);
-      lastTime = now;
-
+    let lastOffset = NaN;
+    const stopGallery = runGallery(band, (dt) => {
       const state = animState.current;
 
-      if (state.isDragging) {
+      if (scrollState.current.reducedMotion && lastOffset === state.offset) return;
+      lastOffset = scrollState.current.reducedMotion ? state.offset : NaN;
+      if (state.isDragging || scrollState.current.reducedMotion) {
         // While dragging, offset is updated by pointer handlers
       } else if (Math.abs(state.velocity) > 0.5) {
         // Momentum coasting: velocity decays about 95% per second => factor = 0.05^dt
@@ -446,17 +324,14 @@ export function HeroSection() {
         const effectiveOffset = state.offset + sState.current * 110;
         updateCardsDOM(effectiveOffset, sState.current);
       }
-      rafId = requestAnimationFrame(loop);
-    };
-
-    rafId = requestAnimationFrame(loop);
+    });
 
     return () => {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", updateScrollTarget);
       motionQuery.removeEventListener("change", handleMotionChange);
       resizeObserver?.disconnect();
-      cancelAnimationFrame(rafId);
+      stopGallery();
     };
   }, [measureDesktopBand, updateCardsDOM]);
 
@@ -484,23 +359,15 @@ export function HeroSection() {
     });
     resizeObserver.observe(track);
 
-    let lastTime = performance.now();
-    let rafId: number;
-
-    const loop = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.1);
-      lastTime = now;
-
+    let lastOffset = NaN;
+    const stopGallery = runGallery(track, (dt) => {
       const state = mobileState.current;
+      if (scrollState.current.reducedMotion && lastOffset === state.offset) return;
+      lastOffset = scrollState.current.reducedMotion ? state.offset : NaN;
 
-      // The mobile block is rendered but display:none on md+ screens.
-      if (!track.offsetParent) {
-        rafId = requestAnimationFrame(loop);
-        return;
-      }
       if (state.setWidth === 0) measureMobileMarquee();
 
-      if (!state.isDragging) {
+      if (!state.isDragging && !scrollState.current.reducedMotion) {
         if (Math.abs(state.velocity) > MOBILE_MARQUEE_STOP) {
           state.offset += state.velocity * dt;
           state.velocity *= Math.pow(0.05, dt);
@@ -542,13 +409,10 @@ export function HeroSection() {
         img.style.transform = `scale(1.07) translate3d(0, ${imgY.toFixed(2)}px, 0)`;
       }
 
-      rafId = requestAnimationFrame(loop);
-    };
-
-    rafId = requestAnimationFrame(loop);
+    });
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopGallery();
       resizeObserver.disconnect();
     };
   }, [measureMobileMarquee]);
@@ -646,95 +510,16 @@ export function HeroSection() {
   return (
     <section ref={sectionRef} className="relative w-full bg-white text-[#0b1220] overflow-hidden select-none">
       {/* =========================================================
-          HERO LOADING CURTAIN: Keeps hero hidden cleanly until
-          cylindrical geometry, fonts, and key imagery are ready.
-         ========================================================= */}
-      {loaderMounted && (
-        <div
-          aria-hidden={heroReady}
-          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white transition-opacity duration-500 ease-out ${
-            heroReady ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
-        >
-          <div className="flex flex-col items-center gap-5 px-6">
-            <Image
-              src="/images/figma/bhive-logo.png"
-              alt="BHive"
-              width={131}
-              height={46}
-              preload
-              fetchPriority="high"
-              referrerPolicy="no-referrer"
-              className={`h-9 w-auto object-contain block transition-transform duration-500 ease-out ${
-                heroReady ? "scale-95" : "scale-100"
-              }`}
-            />
-            <div className="w-32 sm:w-36 h-[2px] rounded-full bg-[#e5e8ee] overflow-hidden">
-              <div className="h-full w-2/5 rounded-full bg-[#3068f9] animate-hero-loader" />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================
           DESKTOP LAYOUT: Fits screen height cleanly with a 100%-width
           panoramic cylindrical image showcase band.
          ========================================================= */}
       <div
         ref={desktopContainerRef}
-        className="hidden md:flex flex-col w-full h-[100svh] min-h-[660px] max-h-[1040px]"
+        className="hidden md:flex flex-col w-full h-[100svh] min-h-[660px] max-h-[1040px] pt-20"
       >
-        {/* 1. TOP BAR (Centered up to 1440px) */}
-        <div className="w-full max-w-[1440px] mx-auto px-8 lg:px-10 h-[76px] lg:h-[88px] flex items-center justify-between shrink-0 z-20">
-          <Link
-            href="/"
-            className="flex items-center gap-2 hover:opacity-90 transition-opacity shrink-0"
-          >
-            <Image
-              src="/images/figma/bhive-logo.png"
-              alt="BHive"
-              width={131}
-              height={46}
-              preload
-              fetchPriority="high"
-              referrerPolicy="no-referrer"
-              className="h-8 w-auto object-contain block"
-            />
-          </Link>
-
-          <nav
-            className="flex items-center gap-[34px] text-[15.5px] font-medium text-[#0b1220]"
-            aria-label="Hero navigation"
-          >
-            <Link href="/#services" className="hover:text-[#3068f9] transition-colors">
-              Services
-            </Link>
-            <Link href="/#work" className="hover:text-[#3068f9] transition-colors">
-              Our Work
-            </Link>
-            <Link href="/insights" className="hover:text-[#3068f9] transition-colors">
-              Blog
-            </Link>
-            <Link href="/about" className="hover:text-[#3068f9] transition-colors">
-              About
-            </Link>
-          </nav>
-
-          <button
-            type="button"
-            onClick={(e) => openConsultation("hero-topbar", e.currentTarget)}
-            className="h-[42px] px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
-          >
-            <span>Contact</span>
-            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-          </button>
-        </div>
-
         {/* 2. HERO COPY & CTA BLOCK */}
         <div
-          className={`w-full max-w-[1180px] mx-auto px-6 pt-2 lg:pt-4 pb-3 lg:pb-5 flex flex-col items-center text-center shrink-0 z-10 transition-[opacity,transform] duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            heroReady ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-          }`}
+          className="w-full max-w-[1180px] mx-auto px-6 pt-2 lg:pt-4 pb-3 lg:pb-5 flex flex-col items-center text-center shrink-0 z-10"
         >
           <span className="text-[12px] lg:text-[13px] font-medium tracking-[0.15em] text-[#3068f9] uppercase mb-2.5 lg:mb-3.5">
             STRATEGY. BRAND. MARKETING.
@@ -743,7 +528,7 @@ export function HeroSection() {
           <h1 className="text-[clamp(2.4rem,4.3vw,4.15rem)] leading-[1.08] font-medium text-[#0b1220] tracking-[-0.035em] max-w-[1100px]">
             From First Step to Fully Scaled.
             <br />
-            <span className="group/phrase relative inline-flex items-baseline gap-1 mt-0.5 px-1 cursor-default">
+            <span className="hero-signature group/phrase relative inline-flex items-baseline gap-1 mt-0.5 px-1 cursor-default">
               <span
                 className="relative z-10 text-[#3068f9] font-semibold text-[1.18em] leading-none tracking-[-0.01em] transition-transform duration-300 ease-out group-hover/phrase:-rotate-1"
                 style={{ fontFamily: "var(--font-handwriting)" }}
@@ -765,10 +550,6 @@ export function HeroSection() {
                   strokeWidth="3"
                   strokeLinecap="round"
                   className="opacity-85 transition-all duration-300 ease-out group-hover/phrase:opacity-100"
-                  style={{
-                    strokeDasharray: 270,
-                    strokeDashoffset: 0,
-                  }}
                 />
                 <path
                   d="M28 19C95 13 175 13 232 17"
@@ -807,10 +588,10 @@ export function HeroSection() {
               onClick={(e) =>
                 openConsultation("hero-growth-audit", e.currentTarget, { type: "growth-audit" })
               }
-              className="group inline-flex items-center justify-center gap-2 h-[48px] lg:h-[54px] px-7 lg:px-8 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14.5px] lg:text-[15px] font-medium transition-colors duration-200 ease-out cursor-pointer active:scale-[0.98]"
+              className="action-pill group inline-flex items-center justify-center gap-2 h-[48px] lg:h-[54px] px-7 lg:px-8 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14.5px] lg:text-[15px] font-medium transition-colors duration-200 ease-out cursor-pointer"
             >
-              <span>Get free growth audit</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" strokeWidth={1.75} />
+              <span>For businesses · Get a growth audit</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out" strokeWidth={1.75} />
             </button>
 
             <button
@@ -818,13 +599,13 @@ export function HeroSection() {
               onClick={(e) =>
                 openConsultation("hero-consultation", e.currentTarget, { type: "consultation" })
               }
-              className="group inline-flex items-center justify-center gap-2.5 h-[48px] lg:h-[54px] pl-3.5 pr-6 lg:pl-4 lg:pr-7 rounded-full bg-white hover:bg-[#eef3ff]/65 text-[#0b1220] border border-[#e5e8ee] hover:border-[#3068f9]/35 text-[14.5px] lg:text-[15px] font-medium transition-all duration-200 ease-out cursor-pointer active:scale-[0.98]"
+              className="action-pill group inline-flex items-center justify-center gap-2.5 h-[48px] lg:h-[54px] pl-3.5 pr-6 lg:pl-4 lg:pr-7 rounded-full bg-white hover:bg-[#eef3ff]/65 text-[#0b1220] border border-[#e5e8ee] hover:border-[#3068f9]/35 text-[14.5px] lg:text-[15px] font-medium transition-all duration-200 ease-out cursor-pointer"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#eef3ff] text-[#3068f9] transition-colors duration-200 group-hover:bg-[#3068f9] group-hover:text-white">
                 <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
               </span>
-              <span>Book a growth consultation</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#5b6475] transition-all duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-[#3068f9]" strokeWidth={1.75} />
+              <span>For founders · Request guidance</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#5b6475] transition-all duration-200 ease-out group-hover:text-[#3068f9]" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -836,13 +617,11 @@ export function HeroSection() {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className={`relative w-full flex-1 min-h-[260px] overflow-hidden touch-pan-y pb-4 will-change-transform transition-[opacity,transform] duration-700 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            heroReady ? "opacity-100" : "opacity-0"
-          } ${isGrabbing ? "cursor-grabbing" : "cursor-grab"}`}
+          className={`relative w-full flex-1 min-h-[260px] overflow-hidden touch-pan-y pb-4 will-change-transform ${isGrabbing ? "cursor-grabbing" : "cursor-grab"}`}
         >
-          {SHOWCASE_CARDS.map((card, i) => (
+          {SHOWCASE_CARDS.map((src, i) => (
             <div
-              key={card.id}
+              key={i}
               ref={(el) => {
                 cardWrappersRef.current[i] = el;
               }}
@@ -874,17 +653,14 @@ export function HeroSection() {
                   ref={(el) => {
                     cardImgsRef.current[i] = el;
                   }}
-                  src={card.src}
-                  alt={card.alt}
+                  src={src}
+                  alt=""
                   fill
-                  sizes="(max-width: 767px) 170px, 260px"
-                  preload={i < 6}
-                  loading={i < 6 ? "eager" : "lazy"}
-                  fetchPriority={i < 6 ? "high" : undefined}
+                  unoptimized
+                  loading="eager"
+                  fetchPriority={i === 0 ? "high" : undefined}
                   referrerPolicy="no-referrer"
                   draggable={false}
-                  onLoad={i < 6 ? () => markDesktopImageReady(i) : undefined}
-                  onError={i < 6 ? () => markDesktopImageReady(i) : undefined}
                   className="object-cover pointer-events-none block will-change-transform"
                   style={{ transform: "scale(1.08) translate3d(0, 0, 0)" }}
                 />
@@ -897,38 +673,11 @@ export function HeroSection() {
       {/* =========================================================
           MOBILE LAYOUT (Phones ≤ 767px)
          ========================================================= */}
-      <div className="md:hidden flex flex-col w-full pt-4 pb-10">
+      <div className="md:hidden flex flex-col w-full pt-24 pb-10">
         <div className="px-4 sm:px-6">
-          {/* Top bar on phone */}
-          <div className="flex items-center justify-between w-full mb-6">
-            <Link href="/" className="flex items-center gap-2">
-              <Image
-                src="/images/figma/bhive-logo.png"
-                alt="BHive"
-                width={131}
-                height={46}
-                loading="eager"
-                fetchPriority="high"
-                referrerPolicy="no-referrer"
-                className="h-7 w-auto object-contain block"
-              />
-            </Link>
-
-            <button
-              type="button"
-              onClick={(e) => openConsultation("mobile-topbar", e.currentTarget)}
-              className="h-9 px-4 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[13px] font-medium flex items-center justify-center gap-1.5 active:scale-95"
-            >
-              <span>Contact</span>
-              <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
-            </button>
-          </div>
-
           {/* Copy: stacked and centered */}
           <div
-            className={`flex flex-col items-center text-center max-w-lg mx-auto transition-[opacity,transform] duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              heroReady ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-            }`}
+            className="flex flex-col items-center text-center max-w-lg mx-auto"
           >
             <div className="mb-3">
               <span className="text-xs sm:text-[13px] font-medium tracking-[0.15em] text-[#3068f9] uppercase">
@@ -939,7 +688,7 @@ export function HeroSection() {
             <h1 className="text-[32px] sm:text-[42px] leading-[1.12] font-medium text-[#0b1220] tracking-[-0.03em]">
               From First Step to Fully Scaled.
               <br />
-              <span className="relative inline-block mt-1">
+              <span className="hero-signature relative inline-block mt-1">
                 <span
                   className="text-[#3068f9] font-semibold text-[1.2em] leading-none"
                   style={{ fontFamily: "var(--font-handwriting)" }}
@@ -973,9 +722,9 @@ export function HeroSection() {
                 onClick={(e) =>
                   openConsultation("mobile-hero-growth-audit", e.currentTarget, { type: "growth-audit" })
                 }
-                className="w-full sm:w-auto h-12 px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer transition-colors"
+                className="action-pill w-full sm:w-auto h-12 px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
-                <span>Get free growth audit</span>
+                <span>For businesses · Get a growth audit</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
               </button>
 
@@ -984,12 +733,12 @@ export function HeroSection() {
                 onClick={(e) =>
                   openConsultation("mobile-hero-consultation", e.currentTarget, { type: "consultation" })
                 }
-                className="w-full sm:w-auto h-12 px-5 rounded-full bg-white hover:bg-[#eef3ff]/60 text-[#0b1220] border border-[#e5e8ee] hover:border-[#3068f9]/35 text-[14px] font-medium inline-flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer transition-colors"
+                className="action-pill w-full sm:w-auto h-12 px-5 rounded-full bg-white hover:bg-[#eef3ff]/60 text-[#0b1220] border border-[#e5e8ee] hover:border-[#3068f9]/35 text-[14px] font-medium inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#eef3ff] text-[#3068f9]">
                   <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </span>
-                <span>Book a growth consultation</span>
+                <span>For founders · Request guidance</span>
               </button>
             </div>
           </div>
@@ -998,9 +747,7 @@ export function HeroSection() {
         {/* Full-width Looping Mobile Carousel Band - auto-scrolls, draggable, and scroll parallax */}
         <div
           ref={mobileShowcaseRef}
-          className={`w-full mt-8 overflow-hidden relative select-none will-change-transform transition-opacity duration-700 delay-75 ease-out ${
-            heroReady ? "opacity-100" : "opacity-0"
-          }`}
+          className="w-full mt-8 overflow-hidden relative select-none will-change-transform"
         >
           <div
             ref={mobileTrackRef}
@@ -1022,25 +769,23 @@ export function HeroSection() {
                 className="flex items-center gap-3 shrink-0"
                 aria-hidden={copy === 1 ? true : undefined}
               >
-                {SHOWCASE_CARDS.slice(0, 10).map((card, idx) => (
+                {gallery.map((src, idx) => (
                   <div
-                    key={`mob-${copy}-${card.id}`}
+                    key={src}
                     className="relative rounded-2xl overflow-hidden bg-[#f5f7fa] border border-[#e5e8ee] shrink-0 w-[150px] sm:w-[170px] aspect-[9/15]"
                   >
                     <Image
                       ref={(el) => {
-                        mobileImgsRef.current[copy * 10 + idx] = el;
+                        mobileImgsRef.current[copy * gallery.length + idx] = el;
                       }}
-                      src={card.src}
-                      alt={card.alt}
+                      src={src}
+                      alt=""
                       fill
-                      sizes="(max-width: 640px) 150px, 170px"
-                      loading={copy === 0 && idx < 4 ? "eager" : "lazy"}
-                      fetchPriority={copy === 0 && idx < 4 ? "high" : undefined}
+                      unoptimized
+                      loading="eager"
+                      fetchPriority={idx === 0 ? "high" : undefined}
                       referrerPolicy="no-referrer"
                       draggable={false}
-                      onLoad={copy === 0 && idx < 4 ? () => markMobileImageReady(copy, idx) : undefined}
-                      onError={copy === 0 && idx < 4 ? () => markMobileImageReady(copy, idx) : undefined}
                       className="object-cover block pointer-events-none will-change-transform"
                       style={{ transform: "scale(1.07) translate3d(0, 0, 0)" }}
                     />

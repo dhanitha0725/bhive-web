@@ -1,35 +1,38 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import React from "react";
 import { Container } from "@/components/ui/container";
 import { motion } from "framer-motion";
+import type { TestimonialView } from "@/lib/testimonials";
 
-const STORIES = [
+const STORIES: TestimonialView[] = [
   {
     quote:
       "“B Hive completely changed how customers see our business. Every decision felt strategic instead of random marketing.”",
     author: "Ashan Fernando",
     role: "Founder - Retail Business",
-    avatar: "/images/figma/hero-1.png",
   },
   {
     quote:
       "“They didn’t just build our store, they built the whole customer acquisition engine. Sales doubled in our first 90 days.”",
     author: "Dinuka Perera",
     role: "Managing Director - Tea & Spices",
-    avatar: "/images/figma/hero-2.png",
   },
   {
     quote:
       "“Clear communication, zero fluff, and actual business results. The best marketing investment we made this year.”",
     author: "Kavinda Silva",
     role: "Co-Founder - Direct-to-Consumer",
-    avatar: "/images/figma/hero-4.png",
   },
 ];
 
-export function TestimonialsSection() {
+interface TestimonialsSectionProps {
+  testimonials?: TestimonialView[];
+}
+
+export function TestimonialsSection({ testimonials }: TestimonialsSectionProps = {}) {
+  const displayStories = testimonials && testimonials.length > 0 ? testimonials : STORIES;
+
   return (
     <section className="relative w-full py-16 sm:py-24 lg:py-28 bg-white">
       <Container>
@@ -56,13 +59,15 @@ export function TestimonialsSection() {
           >
             Our success stories
           </motion.h2>
+
+
         </div>
 
-        {/* 12-Column Stretch Grid: 3 Testimonial Cards (4 Cols each) */}
+        {/* 12-Column Stretch Grid: 3 Testimonial Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {STORIES.map((story, idx) => (
+          {displayStories.slice(0, 3).map((story, idx) => (
             <motion.div
-              key={idx}
+              key={story.id ?? `${story.author}-${idx}`}
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -75,19 +80,27 @@ export function TestimonialsSection() {
 
               <div className="mt-8 pt-6 border-t border-[#e5e8ee] flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full overflow-hidden bg-[#f5f7fa] shrink-0 border border-[#e5e8ee]">
-                  <img
+                  {story.avatar ? <img
                     src={story.avatar}
                     alt={story.author}
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
-                  />
+                  /> : (
+                    <span aria-hidden="true" className="grid h-full place-items-center bg-[#eef3ff] font-medium text-[#0b4cc4]">
+                      {story.author.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <p className="text-[15px] font-medium text-[#0b1220]">
                     {story.author}
                   </p>
-                  <p className="text-xs sm:text-[13px] text-[#5b6475]">
-                    {story.role}
-                  </p>
+                  {story.role ? (
+                    <p className="text-xs sm:text-[13px] text-[#5b6475]">{story.role}</p>
+                  ) : null}
                 </div>
               </div>
             </motion.div>

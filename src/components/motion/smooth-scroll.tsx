@@ -1,22 +1,25 @@
 "use client";
 
+import { motionPreference } from "@/components/motion/preference";
+
 import { useEffect } from "react";
 
 export function SmoothScroll() {
   useEffect(() => {
-    // Respect reduced motion: leave native scrolling alone.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let disposed = false;
+    const preference = motionPreference();
     let cleanup: (() => void) | undefined;
+    let generation = 0;
 
-    void import("lenis").then((lenisModule) => {
-      if (disposed) return;
-
-      const Lenis = lenisModule.default;
+    async function syncMotion() {
+      const current = ++generation;
+      cleanup?.();
+      cleanup = undefined;
+      if (preference.matches) return;
+      const { default: Lenis } = await import("lenis");
+      if (current !== generation) return;
 
       const lenis = new Lenis({
-        duration: 1.15,
+        duration: 0.9,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: "vertical",
         gestureOrientation: "vertical",
@@ -47,7 +50,7 @@ export function SmoothScroll() {
           const el = document.querySelector<HTMLElement>(href);
           if (el) {
             e.preventDefault();
-            lenis.scrollTo(el, { offset: -80, duration: 1.2 });
+            lenis.scrollTo(el, { offset: -80, duration: 0.75 });
           }
         }
       };
@@ -59,10 +62,13 @@ export function SmoothScroll() {
         document.removeEventListener("click", handleAnchorClick);
         lenis.destroy();
       };
-    });
+    }
 
+    void syncMotion();
+    preference.addEventListener("change", syncMotion);
     return () => {
-      disposed = true;
+      generation++;
+      preference.removeEventListener("change", syncMotion);
       cleanup?.();
     };
   }, []);

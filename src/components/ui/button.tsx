@@ -18,7 +18,7 @@ const styles: Record<Variant, string> = {
 };
 
 const base =
-  "btn-base inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-[22px] py-[11px] text-[15px] sm:text-[17px] font-normal leading-normal transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer active:scale-[0.95]";
+  "action-pill btn-base inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-[22px] py-[11px] text-[15px] sm:text-[17px] font-normal leading-normal transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer";
 
 export function Button({
   variant = "primary",
