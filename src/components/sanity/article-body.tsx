@@ -7,12 +7,13 @@ import { urlFor } from "@/sanity/image";
 const components: PortableTextComponents = {
   block: {
     normal: ({ children }) => (
-      <p className="text-base sm:text-lg leading-[1.6] text-[#0b1220] mb-6 font-normal">
-        {children}
-      </p>
+      <p className="text-base sm:text-lg leading-[1.75] text-[#283446] mb-6 font-normal">{children}</p>
     ),
-    h2: ({ children }) => (
-      <h2 className="text-2xl sm:text-[32px] font-medium tracking-[-0.02em] leading-[1.2] text-[#0b1220] mt-12 sm:mt-16 mb-4 sm:mb-6">
+    h2: ({ children, value }) => (
+      <h2
+        id={value._key ? `section-${value._key}` : undefined}
+        className="scroll-mt-28 text-2xl sm:text-[32px] font-medium tracking-[-0.02em] leading-[1.2] text-[#0b1220] mt-12 sm:mt-16 mb-4 sm:mb-6"
+      >
         {children}
       </h2>
     ),
@@ -29,24 +30,16 @@ const components: PortableTextComponents = {
   },
   list: {
     bullet: ({ children }) => (
-      <ul className="list-disc space-y-3 pl-6 text-base sm:text-lg leading-[1.6] text-[#0b1220] my-6">
-        {children}
-      </ul>
+      <ul className="list-disc space-y-3 pl-6 text-base sm:text-lg leading-[1.6] text-[#0b1220] my-6">{children}</ul>
     ),
     number: ({ children }) => (
-      <ol className="list-decimal space-y-3 pl-6 text-base sm:text-lg leading-[1.6] text-[#0b1220] my-6">
-        {children}
-      </ol>
+      <ol className="list-decimal space-y-3 pl-6 text-base sm:text-lg leading-[1.6] text-[#0b1220] my-6">{children}</ol>
     ),
   },
   marks: {
-    strong: ({ children }) => (
-      <strong className="font-semibold text-[#0b1220]">{children}</strong>
-    ),
+    strong: ({ children }) => <strong className="font-semibold text-[#0b1220]">{children}</strong>,
     em: ({ children }) => <em className="italic">{children}</em>,
-    underline: ({ children }) => (
-      <span className="underline underline-offset-4">{children}</span>
-    ),
+    underline: ({ children }) => <span className="underline underline-offset-4">{children}</span>,
     code: ({ children }) => (
       <code className="rounded bg-[#f5f7fa] px-1.5 py-0.5 font-mono text-sm text-[#0b1220] border border-[#e5e8ee]">
         {children}
@@ -72,25 +65,14 @@ const components: PortableTextComponents = {
       if (!value?.asset) return null;
       try {
         const imageUrl = urlFor(value).width(1200).auto("format").url();
-        const altText =
-          typeof value.alt === "string" && value.alt.trim().length > 0
-            ? value.alt
-            : "Article image";
+        const altText = typeof value.alt === "string" && value.alt.trim().length > 0 ? value.alt : "Article image";
         return (
           <figure className="my-10">
             <div className="overflow-hidden rounded-2xl border border-[#e5e8ee] bg-[#f5f7fa]">
-              <img
-                src={imageUrl}
-                alt={altText}
-                loading="lazy"
-                decoding="async"
-                className="w-full object-cover"
-              />
+              <img src={imageUrl} alt={altText} loading="lazy" decoding="async" className="w-full object-cover" />
             </div>
             {value.caption ? (
-              <figcaption className="mt-3 text-center text-sm text-[#5b6475]">
-                {value.caption}
-              </figcaption>
+              <figcaption className="mt-3 text-center text-sm text-[#5b6475]">{value.caption}</figcaption>
             ) : null}
           </figure>
         );

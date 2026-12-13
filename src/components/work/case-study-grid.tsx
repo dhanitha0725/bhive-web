@@ -11,14 +11,10 @@ export function CaseStudyGrid({ studies }: { studies: CaseStudy[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 sm:gap-10">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-14 md:grid-cols-2 lg:gap-x-16 lg:gap-y-20">
         {studies.map((item, index) => (
           <Reveal key={item.slug} delay={index * 50} className="h-full">
-            <CaseStudyCard
-              item={item}
-              index={index}
-              onOpen={() => setActiveStudy(item)}
-            />
+            <CaseStudyCard item={item} index={index} onOpen={() => setActiveStudy(item)} />
           </Reveal>
         ))}
       </div>

@@ -19,8 +19,9 @@ export function SmoothScroll() {
       if (current !== generation) return;
 
       const lenis = new Lenis({
-        duration: 0.9,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        lerp: 0.075,
+        autoRaf: true,
+        stopInertiaOnNavigate: true,
         orientation: "vertical",
         gestureOrientation: "vertical",
         smoothWheel: true,
@@ -32,13 +33,6 @@ export function SmoothScroll() {
         anchors: false,
       });
 
-      let rafId: number;
-      const raf = (time: number) => {
-        lenis.raf(time);
-        rafId = requestAnimationFrame(raf);
-      };
-      rafId = requestAnimationFrame(raf);
-
       // Handle in-page hash links smoothly
       const handleAnchorClick = (e: MouseEvent) => {
         const target = e.target as HTMLElement | null;
@@ -47,10 +41,10 @@ export function SmoothScroll() {
 
         const href = anchor.getAttribute("href");
         if (href && href.startsWith("#") && href.length > 1) {
-          const el = document.querySelector<HTMLElement>(href);
+          const el = document.getElementById(href.slice(1));
           if (el) {
             e.preventDefault();
-            lenis.scrollTo(el, { offset: -80, duration: 0.75 });
+            lenis.scrollTo(el, { offset: -80, duration: 0.95 });
           }
         }
       };
@@ -58,7 +52,6 @@ export function SmoothScroll() {
       document.addEventListener("click", handleAnchorClick);
 
       cleanup = () => {
-        cancelAnimationFrame(rafId);
         document.removeEventListener("click", handleAnchorClick);
         lenis.destroy();
       };
