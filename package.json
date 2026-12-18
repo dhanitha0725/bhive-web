@@ -13,13 +13,15 @@
     "@react-bits": "https://reactbits.dev/r/{name}.json"
   },
   "dependencies": {
+    "@portabletext/react": "^7.0.1",
+    "@sanity/client": "^7.28.0",
     "@sanity/image-url": "^2.1.1",
     "clsx": "^2.1.1",
     "framer-motion": "^13.2.0",
+    "groq": "^6.28.2",
     "lenis": "^1.3.26",
     "lucide-react": "^1.42.0",
-    "next": "16.3.4",
-    "next-sanity": "^13.4.0",
+    "next": "16.5.3",
     "radix-ui": "^1.8.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -33,7 +35,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.4",
+    "eslint-config-next": "16.5.3",
     "shadcn": "^4.21.4",
     "tailwindcss": "^4",
     "typescript": "^5"

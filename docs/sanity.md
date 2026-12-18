@@ -1,6 +1,6 @@
 # Sanity connection
 
-The Studio lives in `studio-bhive-blog/` inside this repository. This app reads published content with `@sanity/client` / `next-sanity`.
+The Studio lives in `studio-bhive-blog/` inside this repository. The marketing site reads published content with `@sanity/client` and renders article bodies with `@portabletext/react`.
 
 ## Files
 

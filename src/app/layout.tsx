@@ -74,12 +74,14 @@ export default function RootLayout({
       "@type": "PostalAddress",
       addressCountry: "LK",
     },
-    contactPoint: {
-      "@type": "ContactPoint",
-      telephone: `+${siteConfig.whatsappNumber}`,
-      contactType: "customer support",
-      availableLanguage: ["English", "Sinhala"],
-    },
+    contactPoint: siteConfig.whatsappNumber
+      ? {
+          "@type": "ContactPoint",
+          telephone: `+${siteConfig.whatsappNumber}`,
+          contactType: "customer support",
+          availableLanguage: ["English", "Sinhala"],
+        }
+      : undefined,
   };
 
   return (
@@ -90,7 +92,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
           }}
         />
         {plausibleDomain && (

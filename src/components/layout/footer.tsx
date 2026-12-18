@@ -49,6 +49,7 @@ const SOCIAL_ICON_MAP = {
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const { openConsultation } = useConsultation();
+  const whatsAppUrl = getWhatsAppUrl();
 
   return (
     <footer
@@ -124,16 +125,18 @@ export function Footer() {
                     </a>
                   );
                 })}
-                <a
-                  href={getWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Message BHive on WhatsApp"
-                  title="WhatsApp"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-[#e5e8ee] text-[#0b1220] hover:border-[#3068f9]/40 hover:bg-[#eef3ff] hover:text-[#3068f9] transition-colors duration-200"
-                >
-                  <FaWhatsapp className="h-4 w-4" aria-hidden="true" />
-                </a>
+                {whatsAppUrl && (
+                  <a
+                    href={whatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Message BHive on WhatsApp"
+                    title="WhatsApp"
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-[#e5e8ee] text-[#0b1220] hover:border-[#3068f9]/40 hover:bg-[#eef3ff] hover:text-[#3068f9] transition-colors duration-200"
+                  >
+                    <FaWhatsapp className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -232,16 +235,18 @@ export function Footer() {
                 Support &amp; Legal
               </h3>
               <ul className="space-y-2.5">
-                <li>
-                  <a
-                    href={getWhatsAppUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-[#5b6475] hover:text-[#3068f9] transition-colors duration-200 whitespace-nowrap"
-                  >
-                    WhatsApp Chat
-                  </a>
-                </li>
+                {whatsAppUrl && (
+                  <li>
+                    <a
+                      href={whatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-[#5b6475] hover:text-[#3068f9] transition-colors duration-200 whitespace-nowrap"
+                    >
+                      WhatsApp Chat
+                    </a>
+                  </li>
+                )}
                 <li>
                   <a
                     href={`mailto:${siteConfig.contactEmail}`}

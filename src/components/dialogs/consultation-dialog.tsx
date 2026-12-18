@@ -76,7 +76,7 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
           {/* Middle Editorial Statement */}
           <div className="relative z-10 my-8">
             <span className="text-[12px] font-medium tracking-[0.15em] text-[#3068f9] uppercase block mb-3">
-              STRATEGY Â· BRAND Â· MARKETING
+              STRATEGY · BRAND · MARKETING
             </span>
             <h2 className="text-2xl lg:text-[28px] font-medium tracking-tight text-white leading-[1.18]">
               {isAudit ? "Stop guessing where your growth leaks." : "From first step to fully scaled."}
@@ -94,7 +94,7 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
               <div className="h-5 w-5 rounded-full bg-[#3068f9]/20 flex items-center justify-center shrink-0 text-[#3068f9]">
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               </div>
-              <span>Free 24â€“48h growth diagnostic review</span>
+              <span>Free 24–48h growth diagnostic review</span>
             </div>
 
             <div className="flex items-center gap-3 text-sm text-white/85">
@@ -108,7 +108,7 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
               <div className="h-5 w-5 rounded-full bg-[#3068f9]/20 flex items-center justify-center shrink-0 text-[#3068f9]">
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               </div>
-              <span>100% free Â· Zero lock-in or sales pressure</span>
+              <span>100% free · Zero lock-in or sales pressure</span>
             </div>
           </div>
         </div>
@@ -151,10 +151,7 @@ export function ConsultationDialog({ open, onClose, options }: ConsultationDialo
           </div>
 
           {/* Main Lead Form */}
-          <LeadForm
-            isAudit={isAudit}
-            submitLabel={isAudit ? "Claim Free Growth Audit" : "Book Growth Consultation"}
-          />
+          <LeadForm type={isAudit ? "growth-audit" : "consultation"} />
         </div>
       </div>
     </dialog>

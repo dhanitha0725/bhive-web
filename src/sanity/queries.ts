@@ -1,4 +1,4 @@
-import { defineQuery } from "next-sanity";
+import { defineQuery } from "groq";
 
 export const INSIGHT_SUMMARIES_QUERY = defineQuery(/* groq */ `
   *[_type == "insight" && defined(slug.current)] | order(publishedAt desc, _createdAt desc) {

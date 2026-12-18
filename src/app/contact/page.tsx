@@ -10,6 +10,7 @@ export const metadata = createMetadata({
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const { type } = await searchParams;
+  const inquiryType = type === "growth-audit" || type === "consultation" ? type : "general-contact";
 
   return (
     <div className="w-full bg-white text-[#0b1220]">
@@ -23,7 +24,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         </Container>
       </section>
       <section className="pb-24 sm:pb-32">
-        <Container><Contact4 isAudit={type === "growth-audit"} /></Container>
+        <Container><Contact4 type={inquiryType} /></Container>
       </section>
     </div>
   );

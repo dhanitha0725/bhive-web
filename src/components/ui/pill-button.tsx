@@ -67,7 +67,7 @@ export function PillButton({
     const isAudit = consultationType === "growth-audit" || (!consultationType && consultationLocation.toLowerCase().includes("audit"));
     return (
       <Link
-        href={isAudit ? "/contact?type=growth-audit" : "/contact"}
+        href={isAudit ? "/contact?type=growth-audit" : "/contact?type=consultation"}
         onClick={() => { onClick?.(); trackCtaClick(consultationLocation); }}
         className={baseClasses}
       >

@@ -1,6 +1,39 @@
 import type { NextConfig } from "next";
 
+const isDevelopment = process.env.NODE_ENV === "development";
+const analyticsUrl = process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_URL || "https://plausible.io/js/script.js";
+const analyticsOrigin = URL.canParse(analyticsUrl) ? new URL(analyticsUrl).origin : "";
+const analyticsSource = analyticsOrigin.startsWith("https://") ? ` ${analyticsOrigin}` : "";
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  // The App Router embeds hydration scripts in prerendered HTML.
+  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}${analyticsSource}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://cdn.sanity.io https://images.unsplash.com",
+  "font-src 'self'",
+  `connect-src 'self'${analyticsSource}${isDevelopment ? " ws: wss:" : ""}`,
+  "object-src 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     root: process.cwd(),
   },
@@ -40,12 +73,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/free-growth-audit",
-        destination: "/contact",
+        destination: "/contact?type=growth-audit",
         permanent: true,
       },
       {
         source: "/business-guidance-call",
-        destination: "/contact",
+        destination: "/contact?type=consultation",
         permanent: true,
       },
       {

@@ -38,7 +38,7 @@ export function ConsultationProvider({ children }: { children: ReactNode }) {
     const location = typeof locationOrEvent === "string" ? locationOrEvent : "unspecified";
     const type = options?.type ?? (location.toLowerCase().includes("audit") ? "growth-audit" : "consultation");
     trackCtaClick(location);
-    router.push(type === "growth-audit" ? "/contact?type=growth-audit" : "/contact");
+    router.push(`/contact?type=${type}`);
   };
 
   return (

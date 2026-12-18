@@ -18,9 +18,12 @@ export function WhatsAppLink({
   onClick,
   ...props
 }: WhatsAppLinkProps) {
+  const href = getWhatsAppUrl(message);
+  if (!href) return null;
+
   return (
     <a
-      href={getWhatsAppUrl(message)}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       className={className}
