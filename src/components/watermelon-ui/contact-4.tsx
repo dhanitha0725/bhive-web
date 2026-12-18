@@ -1,27 +1,23 @@
 import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
-import { LeadForm } from "@/components/forms/lead-form";
+import { InquiryPanel } from "@/components/sections/inquiry-panel";
 import { getWhatsAppUrl, siteConfig, type LeadType } from "@/config/site";
-
-const titles: Record<LeadType, string> = {
-  "growth-audit": "Request a free growth audit",
-  consultation: "Request a free growth consultation",
-};
+import { normalizePhoneNumber } from "@/lib/phone";
 
 export function Contact4({ type }: { type?: LeadType }) {
   if (type) {
     return (
-      <section aria-labelledby="inquiry-title" className="mx-auto max-w-xl rounded-2xl bg-[#f5f7fa] p-6 sm:p-9">
-        <h2 id="inquiry-title" className="mb-5 text-2xl font-medium tracking-tight text-[#0b1220]">
-          {titles[type]}
-        </h2>
-        <LeadForm type={type} />
+      <section
+        aria-labelledby="inquiry-title"
+        className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-border"
+      >
+        <InquiryPanel type={type} titleId="inquiry-title" />
       </section>
     );
   }
 
   const number = siteConfig.whatsappNumber;
   const phone = number ? `+${number}` : undefined;
-  const displayPhone = phone?.replace(/^(\+94)(\d{2})(\d{3})(\d{4})$/, "$1 $2 $3 $4");
+  const displayPhone = phone ? normalizePhoneNumber(phone).formatted : undefined;
   const methods = [
     { label: "Email", detail: siteConfig.contactEmail, href: `mailto:${siteConfig.contactEmail}`, icon: Mail },
     { label: "WhatsApp", detail: displayPhone, href: getWhatsAppUrl(), icon: MessageCircle },

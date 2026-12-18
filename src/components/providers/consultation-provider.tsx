@@ -1,10 +1,10 @@
 "use client";
 
 import { motionPreview } from "@/components/motion/preference";
-import { useEffect, createContext, useContext, type MouseEvent, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, createContext, useContext, type MouseEvent, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { trackCtaClick } from "@/lib/analytics";
+import { ConsultationDialog } from "@/components/dialogs/consultation-dialog";
 
 export type ConsultationType = "growth-audit" | "consultation";
 export interface ConsultationOptions {
@@ -17,14 +17,15 @@ type ConsultationContextType = {
   openConsultation: (
     locationOrEvent?: string | MouseEvent<HTMLElement>,
     trigger?: HTMLElement | null,
-    options?: ConsultationOptions
+    options?: ConsultationOptions,
   ) => void;
 };
 
 const ConsultationContext = createContext<ConsultationContextType | undefined>(undefined);
 
 export function ConsultationProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
+  const [request, setRequest] = useState<ConsultationOptions | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!motionPreview) return;
@@ -34,16 +35,27 @@ export function ConsultationProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const openConsultation: ConsultationContextType["openConsultation"] = (locationOrEvent, _trigger, options) => {
+  const openConsultation: ConsultationContextType["openConsultation"] = (locationOrEvent, trigger, options) => {
     const location = typeof locationOrEvent === "string" ? locationOrEvent : "unspecified";
     const type = options?.type ?? (location.toLowerCase().includes("audit") ? "growth-audit" : "consultation");
     trackCtaClick(location);
-    router.push(`/contact?type=${type}`);
+    const eventTrigger = typeof locationOrEvent === "object" ? locationOrEvent.currentTarget : null;
+    triggerRef.current = trigger ?? eventTrigger;
+    setRequest({ ...options, type });
   };
+
+  function closeConsultation() {
+    setRequest(null);
+    triggerRef.current?.focus({ preventScroll: true });
+    triggerRef.current = null;
+  }
 
   return (
     <MotionConfig reducedMotion={motionPreview ? "never" : "user"}>
-      <ConsultationContext.Provider value={{ openConsultation }}>{children}</ConsultationContext.Provider>
+      <ConsultationContext.Provider value={{ openConsultation }}>
+        {children}
+        <ConsultationDialog request={request} onClose={closeConsultation} />
+      </ConsultationContext.Provider>
     </MotionConfig>
   );
 }

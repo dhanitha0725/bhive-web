@@ -559,21 +559,6 @@ export function HeroSection() {
                   className="opacity-40 transition-transform duration-300 ease-out origin-left group-hover/phrase:scale-x-105 group-hover/phrase:opacity-75"
                 />
               </svg>
-
-              {/* Interactive hand-drawn spark strokes */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 32 32"
-                fill="none"
-                className="pointer-events-none absolute -right-6 -top-2 w-6 h-6 text-[#3068f9] opacity-75 transition-all duration-300 ease-out group-hover/phrase:opacity-100 group-hover/phrase:scale-110 group-hover/phrase:rotate-6"
-              >
-                <path
-                  d="M8 22L18 9M17 24L27 19M4 13L9 5"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-              </svg>
             </span>
           </h1>
 
@@ -590,7 +575,7 @@ export function HeroSection() {
               }
               className="action-pill group inline-flex items-center justify-center gap-2 h-[48px] lg:h-[54px] px-7 lg:px-8 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14.5px] lg:text-[15px] font-medium transition-colors duration-200 ease-out cursor-pointer"
             >
-              <span>For businesses · Get a growth audit</span>
+              <span>Get a growth audit</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out" strokeWidth={1.75} />
             </button>
 
@@ -601,10 +586,7 @@ export function HeroSection() {
               }
               className="action-pill group inline-flex items-center justify-center gap-2.5 h-[48px] lg:h-[54px] pl-3.5 pr-6 lg:pl-4 lg:pr-7 rounded-full bg-white hover:bg-[#eef3ff]/65 text-[#0b1220] border border-[#e5e8ee] hover:border-[#3068f9]/35 text-[14.5px] lg:text-[15px] font-medium transition-all duration-200 ease-out cursor-pointer"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#eef3ff] text-[#3068f9] transition-colors duration-200 group-hover:bg-[#3068f9] group-hover:text-white">
-                <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </span>
-              <span>For founders · Request guidance</span>
+              <span>Request free consultation</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#5b6475] transition-all duration-200 ease-out group-hover:text-[#3068f9]" strokeWidth={1.75} />
             </button>
           </div>
