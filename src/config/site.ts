@@ -26,15 +26,6 @@ export const whatsappInquiries = {
     ],
     followUp: "We’ll contact you to arrange a time for your free consultation.",
   },
-  "general-contact": {
-    greeting: "Hi BHive, I'd like to get in touch.",
-    details: [
-      "Your name",
-      "The email address we should reply to",
-      "Your question or a brief description of what you need",
-    ],
-    followUp: "We’ll review your message and reply to the email address you provide.",
-  },
 };
 
 export type LeadType = keyof typeof whatsappInquiries;
@@ -71,10 +62,10 @@ export const primaryNavigation = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-export function getWhatsAppUrl(message = getWhatsAppInquiryMessage("general-contact")): string | undefined {
+export function getWhatsAppUrl(message?: string): string | undefined {
   if (!siteConfig.whatsappNumber) return;
 
   const url = new URL(`https://wa.me/${siteConfig.whatsappNumber}`);
-  url.searchParams.set("text", message);
+  if (message) url.searchParams.set("text", message);
   return url.href;
 }

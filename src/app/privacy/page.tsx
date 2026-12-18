@@ -29,7 +29,7 @@ export default function PrivacyPage() {
               1. Information We Collect
             </h2>
             <p>
-              The website opens WhatsApp with blank prompts for the inquiry you selected. You enter your details in WhatsApp and review the message before sending it to BHive.
+              Audit and consultation requests open WhatsApp with blank prompts. You enter your details in WhatsApp and review the message before sending it to BHive.
             </p>
             <p className="mt-3">
               When you send the message, BHive receives your WhatsApp number and any information you choose to include. Please keep your message focused on your business inquiry.
