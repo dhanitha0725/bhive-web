@@ -46,12 +46,9 @@ export const siteConfig = {
   // All proof content is illustrative until owner-verified data replaces it.
   // While true, the site labels case studies and testimonials as examples.
   proofIsDemo: true,
-  // TODO: replace with verified BHive social profile URLs
   social: [
-    { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com" },
-    { id: "instagram", label: "Instagram", href: "https://www.instagram.com" },
-    { id: "facebook", label: "Facebook", href: "https://www.facebook.com" },
-    { id: "youtube", label: "YouTube", href: "https://www.youtube.com" },
+    { id: "facebook", label: "Facebook", href: "https://www.facebook.com/share/1CWWHS8wJu/" },
+    { id: "instagram", label: "Instagram", href: "https://www.instagram.com/bhive_____?dlrf=MTVpZGh1NzY0eWlkYg==" },
   ] as const,
 } as const;
 

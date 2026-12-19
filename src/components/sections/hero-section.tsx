@@ -4,7 +4,8 @@ import { motionPreference } from "@/components/motion/preference";
 
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { GetStartedCircleSwap } from "@/components/microkit/get-started-circle-swap";
+import { PricingSlideLink } from "@/components/microkit/pricing-slide-link";
 import { useConsultation } from "@/components/providers/consultation-provider";
 
 // Concept imagery, repeated around the cylinder to cover ultrawide screens.
@@ -106,26 +107,21 @@ function HeroActions({ mobile = false }: { mobile?: boolean }) {
 
   return (
     <div className="relative z-20 mt-5 flex w-full flex-col items-center justify-center gap-3.5 sm:w-auto sm:flex-row lg:mt-7 lg:gap-4">
-      <button
-        type="button"
+      <GetStartedCircleSwap
+        aria-haspopup="dialog"
         onClick={(event) => openConsultation(`${location}-growth-audit`, event.currentTarget, { type: "growth-audit" })}
-        className="action-pill group inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#3068f9] px-7 text-[14.5px] font-medium text-white transition-colors duration-200 ease-out hover:bg-[#1f55e0] sm:w-auto lg:h-[54px] lg:px-8 lg:text-[15px]"
+        className="action-pill w-full sm:w-auto"
       >
-        <span>Get a growth audit</span>
-        <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 ease-out" strokeWidth={1.75} />
-      </button>
+        Get a growth audit
+      </GetStartedCircleSwap>
 
-      <button
-        type="button"
+      <PricingSlideLink
+        aria-haspopup="dialog"
         onClick={(event) => openConsultation(`${location}-consultation`, event.currentTarget, { type: "consultation" })}
-        className="action-pill group inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#e5e8ee] bg-white pr-6 pl-3.5 text-[14.5px] font-medium text-[#0b1220] transition-all duration-200 ease-out hover:border-[#3068f9]/35 hover:bg-[#eef3ff]/65 sm:w-auto lg:h-[54px] lg:pr-7 lg:pl-4 lg:text-[15px]"
+        className="action-pill w-full sm:w-auto"
       >
-        <span>Request free consultation</span>
-        <ArrowRight
-          className="h-3.5 w-3.5 shrink-0 text-[#5b6475] transition-all duration-200 ease-out group-hover:text-[#3068f9]"
-          strokeWidth={1.75}
-        />
-      </button>
+        Request free consultation
+      </PricingSlideLink>
     </div>
   );
 }

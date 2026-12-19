@@ -4,13 +4,7 @@
 import React from "react";
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaLinkedinIn,
-  FaWhatsapp,
-  FaYoutube,
-} from "react-icons/fa6";
+import { SocialIconButtons } from "@/components/microkit/social-icon-buttons";
 import { Container } from "@/components/ui/container";
 import { siteConfig, getWhatsAppUrl } from "@/config/site";
 import { useConsultation } from "@/components/providers/consultation-provider";
@@ -39,13 +33,6 @@ const SITEMAP_SECTIONS = [
   { label: "FAQs", href: "/#faq" },
 ];
 
-const SOCIAL_ICON_MAP = {
-  linkedin: FaLinkedinIn,
-  instagram: FaInstagram,
-  facebook: FaFacebookF,
-  youtube: FaYoutube,
-} as const;
-
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const { openConsultation } = useConsultation();
@@ -67,10 +54,10 @@ export function Footer() {
               aria-label="BHive Home"
             >
               <img
-                src="/images/figma/bhive-logo.png"
+                src="/bhive-logo-variations/Asset%207.webp"
                 alt="BHive"
-                width={131}
-                height={46}
+                width={249}
+                height={88}
                 loading="lazy"
                 decoding="async"
                 className="h-7 w-auto object-contain block"
@@ -108,36 +95,7 @@ export function Footer() {
               <p className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#5b6475] mb-3">
                 Connect with us
               </p>
-              <div className="flex flex-wrap items-center gap-2.5">
-                {siteConfig.social.map((item) => {
-                  const Icon = SOCIAL_ICON_MAP[item.id];
-                  return (
-                    <a
-                      key={item.id}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`BHive on ${item.label}`}
-                      title={item.label}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-[#e5e8ee] text-[#0b1220] hover:border-[#3068f9]/40 hover:bg-[#eef3ff] hover:text-[#3068f9] transition-colors duration-200"
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  );
-                })}
-                {whatsAppUrl && (
-                  <a
-                    href={whatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Message BHive on WhatsApp"
-                    title="WhatsApp"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-[#e5e8ee] text-[#0b1220] hover:border-[#3068f9]/40 hover:bg-[#eef3ff] hover:text-[#3068f9] transition-colors duration-200"
-                  >
-                    <FaWhatsapp className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
+              <SocialIconButtons whatsAppUrl={whatsAppUrl} />
             </div>
           </div>
 

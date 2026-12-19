@@ -1128,7 +1128,8 @@ export function createBend(
   }
 
   function onClick(event: MouseEvent) {
-    if (forwarding || !htmlInCanvas || event.button !== 0) return;
+    // Keyboard and assistive-technology clicks have no pointer position to remap.
+    if (forwarding || !htmlInCanvas || event.button !== 0 || event.detail === 0) return;
     const local = clientToLocal(event.clientX, event.clientY);
     const { rect } = local;
     if (rect.width === 0 || rect.height === 0) return;
