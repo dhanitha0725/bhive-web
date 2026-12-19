@@ -72,13 +72,13 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps =
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.2, ease: "easeOut", delay: idx * 0.05 }}
-              className="rounded-2xl bg-white border border-[#e5e8ee] p-7 sm:p-8 flex flex-col justify-between h-full min-h-[280px] transition-colors duration-200 hover:border-[#c5cbe0]"
+              className="flex h-full min-h-[320px] flex-col justify-between rounded-4xl bg-muted/50 p-6 sm:p-8"
             >
-              <p className="text-base sm:text-lg text-[#0b1220] leading-relaxed">
+              <p className="mb-8 text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {story.quote}
               </p>
 
-              <div className="mt-8 pt-6 border-t border-[#e5e8ee] flex items-center gap-4">
+              <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full overflow-hidden bg-[#f5f7fa] shrink-0 border border-[#e5e8ee]">
                   {story.avatar ? <img
                     src={story.avatar}
