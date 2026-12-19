@@ -6,6 +6,7 @@ import "./motion.css";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { SiteFrame } from "@/components/motion/page-bend";
 import { siteConfig } from "@/config/site";
 import { ConsultationProvider } from "@/components/providers/consultation-provider";
 
@@ -114,10 +115,7 @@ export default function RootLayout({
         <ConsultationProvider>
           <Header />
           <SmoothScroll />
-          <main id="main-content" className="flex min-h-[60vh] flex-col">
-            {children}
-          </main>
-          <Footer />
+          <SiteFrame footer={<Footer />}>{children}</SiteFrame>
         </ConsultationProvider>
       </body>
     </html>

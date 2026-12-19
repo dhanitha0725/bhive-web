@@ -243,6 +243,8 @@ export function HeroSection() {
     if (!band) return;
     const motionQuery = motionPreference();
     scrollState.current.reducedMotion = motionQuery.matches;
+    // Bend renders the page inside its own scroll container when active.
+    const scroller = sectionRef.current?.closest<HTMLElement>("[data-bend-scroll]") ?? null;
 
     const handleMotionChange = (e: MediaQueryListEvent) => {
       scrollState.current.reducedMotion = e.matches;
@@ -260,7 +262,8 @@ export function HeroSection() {
         return;
       }
       const h = Math.max(scrollState.current.heroHeight, 1);
-      scrollState.current.target = Math.min(Math.max(window.scrollY / h, 0), 1);
+      const scrollY = scroller ? scroller.scrollTop : window.scrollY;
+      scrollState.current.target = Math.min(Math.max(scrollY / h, 0), 1);
     };
 
     measureDesktopBand();
@@ -288,7 +291,7 @@ export function HeroSection() {
       updateCardsDOM(animState.current.offset + p * 110, p);
     };
     window.addEventListener("resize", handleResize, { passive: true });
-    window.addEventListener("scroll", updateScrollTarget, { passive: true });
+    (scroller ?? window).addEventListener("scroll", updateScrollTarget, { passive: true });
 
     let lastOffset = NaN;
     const stopGallery = runGallery(band, (dt) => {
@@ -328,7 +331,7 @@ export function HeroSection() {
 
     return () => {
       window.removeEventListener("resize", handleResize);
-      window.removeEventListener("scroll", updateScrollTarget);
+      (scroller ?? window).removeEventListener("scroll", updateScrollTarget);
       motionQuery.removeEventListener("change", handleMotionChange);
       resizeObserver?.disconnect();
       stopGallery();
@@ -508,7 +511,11 @@ export function HeroSection() {
   };
 
   return (
-    <section ref={sectionRef} className="relative w-full bg-white text-[#0b1220] overflow-hidden select-none">
+    <section
+      ref={sectionRef}
+      data-home-hero=""
+      className="relative w-full bg-white text-[#0b1220] overflow-hidden select-none"
+    >
       {/* =========================================================
           DESKTOP LAYOUT: Fits screen height cleanly with a 100%-width
           panoramic cylindrical image showcase band.
