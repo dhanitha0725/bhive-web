@@ -23,8 +23,6 @@ export type ComparisonPanel = {
   title: string;
   description: string;
   steps: ComparisonStep[];
-  /** Commercial shape, e.g. "Ongoing monthly retainer". */
-  investment: string;
   /** Rendered CTA, owned by the caller so the card stays presentational. */
   action: ReactNode;
   /** Ink panel with the light-on-dark treatment. */
@@ -245,7 +243,10 @@ function ComparisonPanelColumn({
           {panel.steps.map((step, idx) => {
             const isLast = idx === panel.steps.length - 1;
             return (
-              <li key={step.num} className="group relative flex items-start gap-4">
+              <li
+                key={step.num}
+                className="group relative flex items-start gap-4"
+              >
                 {/* Timeline step indicator */}
                 <div className="relative flex flex-col items-center shrink-0">
                   <span
@@ -271,7 +272,9 @@ function ComparisonPanelColumn({
                 </div>
 
                 {/* Content */}
-                <div className={cn("min-w-0 flex-1", !isLast ? "pb-6" : "pb-0")}>
+                <div
+                  className={cn("min-w-0 flex-1", !isLast ? "pb-6" : "pb-0")}
+                >
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     <h4
                       className={cn(
@@ -310,16 +313,6 @@ function ComparisonPanelColumn({
 
         {/* Commercial reassurance + action */}
         <div className="mt-auto pt-8 sm:pt-10">
-          {panel.investment ? (
-            <p
-              className={cn(
-                "mb-3.5 text-center text-xs font-medium tracking-wide",
-                dark ? "text-white/50" : "text-[#5b6475]",
-              )}
-            >
-              {panel.investment}
-            </p>
-          ) : null}
           <div className="flex flex-col">{panel.action}</div>
         </div>
       </div>

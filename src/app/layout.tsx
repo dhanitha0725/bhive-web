@@ -6,6 +6,7 @@ import "./motion.css";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { SiteFrame } from "@/components/motion/page-bend";
 import { siteConfig } from "@/config/site";
 import { ConsultationProvider } from "@/components/providers/consultation-provider";
 
@@ -74,12 +75,14 @@ export default function RootLayout({
       "@type": "PostalAddress",
       addressCountry: "LK",
     },
-    contactPoint: {
-      "@type": "ContactPoint",
-      telephone: `+${siteConfig.whatsappNumber}`,
-      contactType: "customer support",
-      availableLanguage: ["English", "Sinhala"],
-    },
+    contactPoint: siteConfig.whatsappNumber
+      ? {
+          "@type": "ContactPoint",
+          telephone: `+${siteConfig.whatsappNumber}`,
+          contactType: "customer support",
+          availableLanguage: ["English", "Sinhala"],
+        }
+      : undefined,
   };
 
   return (
@@ -90,7 +93,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
           }}
         />
         {plausibleDomain && (
@@ -112,10 +115,7 @@ export default function RootLayout({
         <ConsultationProvider>
           <Header />
           <SmoothScroll />
-          <main id="main-content" className="flex min-h-[60vh] flex-col">
-            {children}
-          </main>
-          <Footer />
+          <SiteFrame footer={<Footer />}>{children}</SiteFrame>
         </ConsultationProvider>
       </body>
     </html>

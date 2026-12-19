@@ -1,12 +1,13 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { motion, AnimatePresence } from "framer-motion";
+import { getActiveScrollRoot, subscribeScrollRoot } from "@/components/motion/scroll-root";
 
 const navLinks = [
   { label: "Services", href: "/#services" },
@@ -18,6 +19,56 @@ const navLinks = [
 export function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const progressRef = useRef<HTMLSpanElement>(null);
+
+  // Scroll progress for the reading bar. Reads from the active scroll root so it
+  // also works on routes where Bend owns the scroll instead of the document.
+  useEffect(() => {
+    let root: HTMLElement | null = getActiveScrollRoot();
+    let target: Window | HTMLElement = root ?? window;
+    let frame = 0;
+    let resizeObserver: ResizeObserver | null = null;
+
+    const update = () => {
+      frame = 0;
+      const bar = progressRef.current;
+      if (!bar) return;
+      const max = root ? root.scrollHeight - root.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
+      const top = root ? root.scrollTop : window.scrollY;
+      const progress = max > 0 ? Math.min(Math.max(top / max, 0), 1) : 0;
+      bar.style.transform = `scaleX(${progress})`;
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    const bind = () => {
+      target.removeEventListener("scroll", schedule);
+      resizeObserver?.disconnect();
+      root = getActiveScrollRoot();
+      target = root ?? window;
+      target.addEventListener("scroll", schedule, { passive: true });
+      if (typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver(schedule);
+        resizeObserver.observe(document.body);
+        if (root?.firstElementChild instanceof Element) resizeObserver.observe(root.firstElementChild);
+      }
+      update();
+    };
+
+    bind();
+    window.addEventListener("resize", schedule);
+    const unsubscribe = subscribeScrollRoot(bind);
+
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      target.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      resizeObserver?.disconnect();
+      unsubscribe();
+    };
+  }, [pathname]);
 
   // Close the mobile panel on Escape.
   useEffect(() => {
@@ -31,6 +82,7 @@ export function Header() {
 
   return (
     <header className="site-header fixed inset-x-0 top-0 z-50 w-full border-b border-[#e5e8ee] bg-white">
+      <span ref={progressRef} aria-hidden="true" className="site-progress" />
       <Container>
         <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20">
           {/* Brand Logo */}

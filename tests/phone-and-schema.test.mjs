@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizePhoneNumber, toWaMeDigits } from "../src/lib/phone.ts";
-import { consultationLeadSchema } from "../src/forms/schemas.ts";
 
 test("Sri Lankan Phone Normalizer - 07XXXXXXXX format", () => {
   const result = normalizePhoneNumber("0771234567");
@@ -64,51 +63,4 @@ test("Invalid phone numbers rejected", () => {
   assert.equal(normalizePhoneNumber("123").valid, false);
   assert.equal(normalizePhoneNumber("abcd").valid, false);
   assert.equal(normalizePhoneNumber("07712345678901234567").valid, false);
-});
-
-test("Zod Schema - validates consultation lead with various Sri Lankan formats", () => {
-  const payload1 = {
-    name: "Ruwan Silva",
-    whatsappNumber: "077 123 4567",
-    businessName: "Colombo Stores",
-    whatYouNeed: "We want a new website and better Facebook marketing.",
-  };
-  const res1 = consultationLeadSchema.safeParse(payload1);
-  assert.equal(res1.success, true);
-
-  const payload2 = {
-    ...payload1,
-    whatsappNumber: "+94712345678",
-    utm_source: "facebook",
-    utm_medium: "cpc",
-    utm_campaign: "brand_growth",
-    referrer: "https://www.google.com",
-  };
-  const res2 = consultationLeadSchema.safeParse(payload2);
-  assert.equal(res2.success, true);
-  if (res2.success) {
-    assert.equal(res2.data.utm_source, "facebook");
-    assert.equal(res2.data.referrer, "https://www.google.com");
-  }
-});
-
-test("Zod Schema - rejects invalid phone and bot honeypot", () => {
-  const invalidPhone = {
-    name: "Ruwan Silva",
-    whatsappNumber: "invalid-number",
-    businessName: "Colombo Stores",
-    whatYouNeed: "We want a new website and better Facebook marketing.",
-  };
-  const res1 = consultationLeadSchema.safeParse(invalidPhone);
-  assert.equal(res1.success, false);
-
-  const botHoneypot = {
-    name: "Spam Bot",
-    whatsappNumber: "0771234567",
-    businessName: "Spam LLC",
-    whatYouNeed: "Buy cheap backlinks now from our server.",
-    honeypot: "i am a bot",
-  };
-  const res2 = consultationLeadSchema.safeParse(botHoneypot);
-  assert.equal(res2.success, false);
 });

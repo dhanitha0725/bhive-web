@@ -1,8 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 import React from "react";
-import { PortableText, type PortableTextComponents } from "next-sanity";
-import type { PortableTextBlock } from "next-sanity";
+import { PortableText, type PortableTextBlock, type PortableTextComponents } from "@portabletext/react";
 import { urlFor } from "@/sanity/image";
+import { siteConfig } from "@/config/site";
+
+const publicSiteUrl = siteConfig.url || "https://bhive.lk";
+const publicSiteOrigin = new URL(publicSiteUrl).origin;
+const allowedLinkProtocols = new Set(["https:", "http:", "mailto:", "tel:"]);
 
 const components: PortableTextComponents = {
   block: {
@@ -46,8 +50,13 @@ const components: PortableTextComponents = {
       </code>
     ),
     link: ({ children, value }) => {
-      const href = typeof value?.href === "string" ? value.href : "#";
-      const isExternal = href.startsWith("http://") || href.startsWith("https://");
+      const href = typeof value?.href === "string" ? value.href.trim() : "";
+      if (!href || !URL.canParse(href, publicSiteUrl)) return <>{children}</>;
+
+      const url = new URL(href, publicSiteUrl);
+      if (!allowedLinkProtocols.has(url.protocol)) return <>{children}</>;
+
+      const isExternal = (url.protocol === "http:" || url.protocol === "https:") && url.origin !== publicSiteOrigin;
       return (
         <a
           href={href}

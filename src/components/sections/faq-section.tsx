@@ -1,7 +1,8 @@
+import { ContactDetailsReveal } from "@/components/microkit/contact-details-reveal";
 import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
-import { PillButton } from "@/components/ui/pill-button";
 import Accordion5 from "@/components/accordion-5";
+import { siteConfig } from "@/config/site";
 
 const FAQS = [
   {
@@ -48,14 +49,9 @@ export function FaqSection() {
             </Reveal>
 
             <div className="mt-8 sm:mt-12">
-              <PillButton
-                treatment="primary"
-                isConsultation
-                consultationLocation="faq"
-                showArrow
-              >
+              <ContactDetailsReveal href="/contact" detail={siteConfig.contactEmail} trackingLocation="faq">
                 Let&apos;s talk
-              </PillButton>
+              </ContactDetailsReveal>
             </div>
           </div>
 

@@ -148,7 +148,7 @@ export function CaseStudyDialog({ study, onClose, layoutId }: CaseStudyDialogPro
             ) : null}
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <PillButton href="/free-growth-audit" treatment="filled">
+              <PillButton isConsultation consultationType="growth-audit" consultationLocation="case-study" treatment="filled">
                 Discuss a similar project
               </PillButton>
               <button

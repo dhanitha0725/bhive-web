@@ -1,6 +1,6 @@
 # Sanity connection
 
-The Studio lives in `studio-bhive-blog/` inside this repository. This app reads published content with `@sanity/client` / `next-sanity`.
+The Studio lives in `studio-bhive-blog/` inside this repository. The marketing site reads published content with `@sanity/client` and renders article bodies with `@portabletext/react`.
 
 ## Files
 
@@ -20,10 +20,12 @@ The Studio lives in `studio-bhive-blog/` inside this repository. This app reads 
 NEXT_PUBLIC_SANITY_PROJECT_ID=ealudk4o
 NEXT_PUBLIC_SANITY_DATASET=production
 NEXT_PUBLIC_SANITY_API_VERSION=2026-11-12
-NEXT_PUBLIC_SITE_URL=http://localhost:3001
+NEXT_PUBLIC_SITE_URL=http://localhost:5173
 ```
 
-Public content is read at build time with `useCdn: false`. No read token is needed.
+Public content is read at build time with `useCdn: false`. Set `NEXT_PUBLIC_SITE_URL` to the production HTTPS URL in Vercel. The website build needs no Sanity token.
+
+The local publishing scripts use `SANITY_API_WRITE_TOKEN`. Set it in your shell for the script run and keep the value out of version control and the website deployment.
 
 ## TypeGen
 
@@ -39,5 +41,5 @@ pnpm typegen
 ## Still to do
 
 - Authenticate the CLI (`npx sanity login`) and deploy the schema: `npx sanity schemas deploy`
-- Add CORS origins for `http://localhost:3001` and the production domain
+- Add CORS origins for `http://localhost:5173` and the production domain
 - Run one-time migration script `node scripts/import-insights.mjs` with `SANITY_API_WRITE_TOKEN` once pillar and service documents exist

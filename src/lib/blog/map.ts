@@ -4,7 +4,7 @@ import type {
   INSIGHT_SUMMARIES_QUERY_RESULT,
   LATEST_INSIGHTS_QUERY_RESULT,
 } from "../../../sanity.types";
-import type { PortableTextBlock } from "next-sanity";
+import type { PortableTextBlock } from "@portabletext/react";
 import type { InsightArticle, InsightSummary } from "./types";
 
 export function estimateReadingMinutes(body?: unknown[]): number {

@@ -23,15 +23,6 @@
   }
 }
 
-@keyframes reading-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 .action-pill {
   transition:
     background-color 180ms,
@@ -76,6 +67,64 @@
   }
 }
 
+/* Trace the dashed outline with a single stroke inside the mask. */
+.hero-audit-ring {
+  pointer-events: none;
+  position: absolute;
+  inset: -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 14px);
+}
+
+.hero-audit-ring rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: 34px;
+}
+
+@keyframes hero-audit-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hero-audit-note-write {
+  from {
+    clip-path: inset(-20% 105% -20% -5%);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+  }
+}
+
+.hero-audit-ring-mask {
+  stroke-dasharray: 1;
+  animation: hero-audit-draw 660ms 620ms var(--ease-arrive) backwards;
+}
+
+.hero-audit-arrow path {
+  stroke-dasharray: 1;
+  animation: hero-audit-draw 380ms 310ms var(--ease-arrive) backwards;
+}
+
+.hero-audit-arrow path + path {
+  animation-delay: 570ms;
+  animation-duration: 180ms;
+}
+
+.hero-audit-note {
+  animation: hero-audit-note-write 430ms 160ms var(--ease-arrive) backwards;
+}
+
+.hero-audit-ring:has(+ .action-pill:focus-visible) {
+  visibility: hidden;
+}
+
 [data-reveal="waiting"]:not(:focus-within) {
   opacity: 0;
 }
@@ -89,17 +138,14 @@
   animation: none;
 }
 
-@supports (animation-timeline: scroll()) {
-  .site-header::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 2px;
-    background: var(--color-primary);
-    transform-origin: left;
-    animation: reading-progress linear both;
-    animation-timeline: scroll(root block);
-  }
+.site-progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--color-primary);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
 }
 
 .action-pill:active:not(:disabled) {
@@ -132,8 +178,13 @@
       animation: none;
       opacity: 1;
     }
-    .site-header::after {
-      content: none;
+    .site-progress {
+      display: none;
+    }
+    .hero-audit-ring-mask,
+    .hero-audit-arrow path,
+    .hero-audit-note {
+      animation: none;
     }
     .action-pill:active:not(:disabled) {
       scale: none;

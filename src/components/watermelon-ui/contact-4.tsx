@@ -1,39 +1,51 @@
-import { Mail, MapPin, Phone } from "lucide-react";
-import { LeadForm } from "@/components/forms/lead-form";
-import { siteConfig } from "@/config/site";
+import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
+import { InquiryPanel } from "@/components/sections/inquiry-panel";
+import { getWhatsAppUrl, siteConfig, type LeadType } from "@/config/site";
+import { normalizePhoneNumber } from "@/lib/phone";
 
-export function Contact4({ isAudit }: { isAudit: boolean }) {
+export function Contact4({ type }: { type?: LeadType }) {
+  if (type) {
+    return (
+      <section
+        aria-labelledby="inquiry-title"
+        className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-border"
+      >
+        <InquiryPanel type={type} titleId="inquiry-title" />
+      </section>
+    );
+  }
+
+  const number = siteConfig.whatsappNumber;
+  const phone = number ? `+${number}` : undefined;
+  const displayPhone = phone ? normalizePhoneNumber(phone).formatted : undefined;
+  const methods = [
+    { label: "Email", detail: siteConfig.contactEmail, href: `mailto:${siteConfig.contactEmail}`, icon: Mail },
+    { label: "WhatsApp", detail: displayPhone, href: getWhatsAppUrl(), icon: MessageCircle },
+    { label: "Mobile", detail: displayPhone, href: phone ? `tel:${phone}` : undefined, icon: Phone },
+  ];
+
   return (
-    <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
-      <div className="max-w-md">
-        <h2 className="text-3xl font-medium leading-[1.1] tracking-[-0.03em] text-[#0b1220] sm:text-4xl">
-          Let’s talk about your business.
-        </h2>
-        <p className="mt-5 text-base leading-relaxed text-[#5b6475]">
-          Share what you’re working on and where you would like help. We’ll start with your goals and find the right next step.
-        </p>
-        <div className="mt-8 flex flex-col gap-5 border-t border-[#e5e8ee] pt-8">
-          <a href={`mailto:${siteConfig.contactEmail}`} className="flex items-center gap-3 text-sm text-[#0b1220] hover:text-[#3068f9]">
-            <Mail aria-hidden="true" className="size-5 text-[#3068f9]" />
-            {siteConfig.contactEmail}
-          </a>
-          <p className="flex items-center gap-3 text-sm text-[#0b1220]">
-            <Phone aria-hidden="true" className="size-5 text-[#3068f9]" />
-            {siteConfig.whatsappDisplayNumber}
-          </p>
-          <p className="flex items-center gap-3 text-sm text-[#0b1220]">
-            <MapPin aria-hidden="true" className="size-5 text-[#3068f9]" />
-            Colombo, Sri Lanka
-          </p>
-        </div>
-      </div>
-      <div className="rounded-2xl bg-[#f5f7fa] p-6 sm:p-8 lg:p-10">
-        <h2 className="text-2xl font-medium tracking-[-0.02em] text-[#0b1220]">
-          {isAudit ? "Request a growth audit" : "Send us a message"}
-        </h2>
-        <p className="mb-7 mt-2 text-sm leading-relaxed text-[#5b6475]">Tell us a little about your business and what you need.</p>
-        <LeadForm isAudit={isAudit} />
-      </div>
-    </div>
+    <ul aria-label="Contact methods" className="mx-auto max-w-2xl divide-y divide-[#e5e8ee] border-y border-[#e5e8ee]">
+      {methods.map(({ label, detail, href, icon: Icon }) =>
+        href ? (
+          <li key={label}>
+            <a
+              href={href}
+              referrerPolicy={label === "WhatsApp" ? "no-referrer" : undefined}
+              className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-2 py-5 transition-colors hover:bg-[#f5f7fa] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0b4cc4] sm:gap-5 sm:px-4"
+            >
+              <span className="grid size-10 place-items-center rounded-lg bg-[#eef3ff] text-[#0b4cc4]">
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-sm font-medium text-[#38445a]">{label}</span>
+                <span className="break-words text-base font-semibold text-[#0b1220] sm:text-lg">{detail}</span>
+              </span>
+              <ArrowUpRight aria-hidden="true" className="size-4 text-[#5b6475] group-hover:text-[#0b4cc4]" />
+            </a>
+          </li>
+        ) : null,
+      )}
+    </ul>
   );
 }

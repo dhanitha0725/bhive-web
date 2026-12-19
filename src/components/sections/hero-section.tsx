@@ -4,7 +4,8 @@ import { motionPreference } from "@/components/motion/preference";
 
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import { ArrowRight, Calendar } from "lucide-react";
+import { GetStartedCircleSwap } from "@/components/microkit/get-started-circle-swap";
+import { PricingSlideLink } from "@/components/microkit/pricing-slide-link";
 import { useConsultation } from "@/components/providers/consultation-provider";
 
 // Concept imagery, repeated around the cylinder to cover ultrawide screens.
@@ -100,8 +101,32 @@ function runGallery(element: HTMLElement, render: (dt: number) => void) {
   };
 }
 
-export function HeroSection() {
+function HeroActions({ mobile = false }: { mobile?: boolean }) {
   const { openConsultation } = useConsultation();
+  const location = mobile ? "mobile-hero" : "hero";
+
+  return (
+    <div className="relative z-20 mt-5 flex w-full flex-col items-center justify-center gap-3.5 sm:w-auto sm:flex-row lg:mt-7 lg:gap-4">
+      <GetStartedCircleSwap
+        aria-haspopup="dialog"
+        onClick={(event) => openConsultation(`${location}-growth-audit`, event.currentTarget, { type: "growth-audit" })}
+        className="action-pill w-full sm:w-auto"
+      >
+        Get a growth audit
+      </GetStartedCircleSwap>
+
+      <PricingSlideLink
+        aria-haspopup="dialog"
+        onClick={(event) => openConsultation(`${location}-consultation`, event.currentTarget, { type: "consultation" })}
+        className="action-pill w-full sm:w-auto"
+      >
+        Request free consultation
+      </PricingSlideLink>
+    </div>
+  );
+}
+
+export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const desktopContainerRef = useRef<HTMLDivElement>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
@@ -243,6 +268,8 @@ export function HeroSection() {
     if (!band) return;
     const motionQuery = motionPreference();
     scrollState.current.reducedMotion = motionQuery.matches;
+    // Bend renders the page inside its own scroll container when active.
+    const scroller = sectionRef.current?.closest<HTMLElement>("[data-bend-scroll]") ?? null;
 
     const handleMotionChange = (e: MediaQueryListEvent) => {
       scrollState.current.reducedMotion = e.matches;
@@ -260,7 +287,8 @@ export function HeroSection() {
         return;
       }
       const h = Math.max(scrollState.current.heroHeight, 1);
-      scrollState.current.target = Math.min(Math.max(window.scrollY / h, 0), 1);
+      const scrollY = scroller ? scroller.scrollTop : window.scrollY;
+      scrollState.current.target = Math.min(Math.max(scrollY / h, 0), 1);
     };
 
     measureDesktopBand();
@@ -288,7 +316,7 @@ export function HeroSection() {
       updateCardsDOM(animState.current.offset + p * 110, p);
     };
     window.addEventListener("resize", handleResize, { passive: true });
-    window.addEventListener("scroll", updateScrollTarget, { passive: true });
+    (scroller ?? window).addEventListener("scroll", updateScrollTarget, { passive: true });
 
     let lastOffset = NaN;
     const stopGallery = runGallery(band, (dt) => {
@@ -328,7 +356,7 @@ export function HeroSection() {
 
     return () => {
       window.removeEventListener("resize", handleResize);
-      window.removeEventListener("scroll", updateScrollTarget);
+      (scroller ?? window).removeEventListener("scroll", updateScrollTarget);
       motionQuery.removeEventListener("change", handleMotionChange);
       resizeObserver?.disconnect();
       stopGallery();
@@ -508,7 +536,11 @@ export function HeroSection() {
   };
 
   return (
-    <section ref={sectionRef} className="relative w-full bg-white text-[#0b1220] overflow-hidden select-none">
+    <section
+      ref={sectionRef}
+      data-home-hero=""
+      className="relative w-full bg-white text-[#0b1220] overflow-hidden select-none"
+    >
       {/* =========================================================
           DESKTOP LAYOUT: Fits screen height cleanly with a 100%-width
           panoramic cylindrical image showcase band.
@@ -559,21 +591,6 @@ export function HeroSection() {
                   className="opacity-40 transition-transform duration-300 ease-out origin-left group-hover/phrase:scale-x-105 group-hover/phrase:opacity-75"
                 />
               </svg>
-
-              {/* Interactive hand-drawn spark strokes */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 32 32"
-                fill="none"
-                className="pointer-events-none absolute -right-6 -top-2 w-6 h-6 text-[#3068f9] opacity-75 transition-all duration-300 ease-out group-hover/phrase:opacity-100 group-hover/phrase:scale-110 group-hover/phrase:rotate-6"
-              >
-                <path
-                  d="M8 22L18 9M17 24L27 19M4 13L9 5"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-              </svg>
             </span>
           </h1>
 
@@ -582,32 +599,7 @@ export function HeroSection() {
             <br className="hidden lg:inline" /> and scale your business.
           </p>
 
-          <div className="mt-5 lg:mt-7 flex items-center justify-center gap-3.5 lg:gap-4 z-20">
-            <button
-              type="button"
-              onClick={(e) =>
-                openConsultation("hero-growth-audit", e.currentTarget, { type: "growth-audit" })
-              }
-              className="action-pill group inline-flex items-center justify-center gap-2 h-[48px] lg:h-[54px] px-7 lg:px-8 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14.5px] lg:text-[15px] font-medium transition-colors duration-200 ease-out cursor-pointer"
-            >
-              <span>For businesses · Get a growth audit</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out" strokeWidth={1.75} />
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) =>
-                openConsultation("hero-consultation", e.currentTarget, { type: "consultation" })
-              }
-              className="action-pill group inline-flex items-center justify-center gap-2.5 h-[48px] lg:h-[54px] pl-3.5 pr-6 lg:pl-4 lg:pr-7 rounded-full bg-white hover:bg-[#eef3ff]/65 text-[#0b1220] border border-[#e5e8ee] hover:border-[#3068f9]/35 text-[14.5px] lg:text-[15px] font-medium transition-all duration-200 ease-out cursor-pointer"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#eef3ff] text-[#3068f9] transition-colors duration-200 group-hover:bg-[#3068f9] group-hover:text-white">
-                <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </span>
-              <span>For founders · Request guidance</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#5b6475] transition-all duration-200 ease-out group-hover:text-[#3068f9]" strokeWidth={1.75} />
-            </button>
-          </div>
+          <HeroActions />
         </div>
 
         {/* 3. FULL-WIDTH (100% SCREEN WIDTH) CURVED CYLINDRICAL SHOWCASE */}
@@ -716,31 +708,7 @@ export function HeroSection() {
               Tailored strategy, brand, and marketing systems built to win real customers and scale your business.
             </p>
 
-            <div className="mt-6 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={(e) =>
-                  openConsultation("mobile-hero-growth-audit", e.currentTarget, { type: "growth-audit" })
-                }
-                className="action-pill w-full sm:w-auto h-12 px-6 rounded-full bg-[#3068f9] hover:bg-[#1f55e0] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
-              >
-                <span>For businesses · Get a growth audit</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) =>
-                  openConsultation("mobile-hero-consultation", e.currentTarget, { type: "consultation" })
-                }
-                className="action-pill w-full sm:w-auto h-12 px-5 rounded-full bg-white hover:bg-[#eef3ff]/60 text-[#0b1220] border border-[#e5e8ee] hover:border-[#3068f9]/35 text-[14px] font-medium inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#eef3ff] text-[#3068f9]">
-                  <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </span>
-                <span>For founders · Request guidance</span>
-              </button>
-            </div>
+            <HeroActions mobile />
           </div>
         </div>
 

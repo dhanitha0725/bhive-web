@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -116,3 +116,11 @@ To add content of an existing type, append a typed record to the relevant file; 
 - Lint, `tsc --noEmit`, and `next build` are expected to be clean; keep them that way.
 - Skills live in `.agents/skills/` (locked by `skills-lock.json`); MCP configs: `.mcp.json` (watermelon, vercel) and `.agents/mcp_config.json` (adds shadcn MCP).
 - Legacy cleanup already done: unused UI copies, starter SVGs, duplicate theme/theming files, `analytics/events` stub, and unused packages (`gsap`, `motion`, `@gsap/react`) were removed. Don't reintroduce them.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -412,6 +412,9 @@ a {
 dialog:modal {
   overscroll-behavior: contain;
 }
+html:has(.consultation-dialog:modal) {
+  overflow: hidden;
+}
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
