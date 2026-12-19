@@ -33,7 +33,6 @@ const ESTABLISHED: ComparisonPanel = {
         "Paid campaigns, content, and social run as one channel mix, optimised every week.",
     },
   ],
-  investment: "Ongoing monthly retainer · Cancel anytime",
   action: (
     <PillButton
       treatment="primary"
@@ -75,7 +74,6 @@ const LAUNCH: ComparisonPanel = {
         "A targeted launch push and a 90-day roadmap built around your first paying customers.",
     },
   ],
-  investment: "Fixed-scope launch build · No retainer lock-in",
   action: (
     <PillButton
       treatment="filled"

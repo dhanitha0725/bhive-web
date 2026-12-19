@@ -45,6 +45,7 @@ export function ConsultationDialog({ request, onClose }: { request: Consultation
       >
         {request && (
           <InquiryPanel
+            showChatPreview
             type={request.type ?? "consultation"}
             titleId={titleId}
             descriptionId={descriptionId}

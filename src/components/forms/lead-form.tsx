@@ -3,7 +3,15 @@ import Link from "next/link";
 import { getWhatsAppInquiryMessage, getWhatsAppUrl, siteConfig, whatsappInquiries, type LeadType } from "@/config/site";
 import { normalizePhoneNumber } from "@/lib/phone";
 
-export function LeadForm({ type, onPrivacyNavigate }: { type: LeadType; onPrivacyNavigate?: () => void }) {
+export function LeadForm({
+  type,
+  onPrivacyNavigate,
+  showSteps = false,
+}: {
+  type: LeadType;
+  onPrivacyNavigate?: () => void;
+  showSteps?: boolean;
+}) {
   const { details, followUp } = whatsappInquiries[type];
   const url = getWhatsAppUrl(getWhatsAppInquiryMessage(type));
   const number = siteConfig.whatsappNumber;
@@ -21,17 +29,49 @@ export function LeadForm({ type, onPrivacyNavigate }: { type: LeadType; onPrivac
     );
   }
 
+  const instructions = (
+    <>
+      <p className="text-sm font-semibold text-[#0b1220]">What to share in WhatsApp</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#38445a] marker:text-[#0b4cc4]">
+        {details.map((detail) => (
+          <li key={detail}>{detail}</li>
+        ))}
+      </ul>
+    </>
+  );
+
   return (
-    <div className="space-y-5">
-      <div className="rounded-xl bg-[#f5f7fa] px-4 py-4 sm:px-5">
-        <p className="text-sm font-semibold text-[#0b1220]">What to share in WhatsApp</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#38445a] marker:text-[#0b4cc4]">
-          {details.map((detail) => (
-            <li key={detail}>{detail}</li>
-          ))}
-        </ul>
-      </div>
-      <p className="text-sm leading-relaxed text-[#38445a]">{followUp}</p>
+    <div className={showSteps ? "flex flex-col gap-4" : "space-y-5"}>
+      {showSteps ? (
+        <ol className="order-last space-y-4 rounded-xl bg-surface-pearl p-4 sm:p-5 md:order-none">
+          <li className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="grid size-6 shrink-0 place-items-center rounded-full bg-navy-50 text-xs font-semibold text-navy-700"
+            >
+              1
+            </span>
+            <div>{instructions}</div>
+          </li>
+          <li className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="grid size-6 shrink-0 place-items-center rounded-full bg-navy-50 text-xs font-semibold text-navy-700"
+            >
+              2
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-ink">What happens after you send it</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#38445a]">{followUp}</p>
+            </div>
+          </li>
+        </ol>
+      ) : (
+        <>
+          <div className="rounded-xl bg-[#f5f7fa] px-4 py-4 sm:px-5">{instructions}</div>
+          <p className="text-sm leading-relaxed text-[#38445a]">{followUp}</p>
+        </>
+      )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <a
           aria-label="Chat on WhatsApp"
