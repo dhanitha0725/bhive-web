@@ -40,7 +40,7 @@ export function InquiryPanel({
 
   const heading = (
     <>
-      <Heading id={titleId} className={`heading-2 max-w-md text-ink ${showChatPreview ? "pr-10" : "md:pr-8"}`}>
+      <Heading id={titleId} className={`heading-2 max-w-md text-ink ${showChatPreview ? "md:pr-10" : "md:pr-8"}`}>
         {title ?? inquiry.title}
       </Heading>
       <p id={descriptionId} className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -53,8 +53,8 @@ export function InquiryPanel({
   if (showChatPreview) {
     return (
       <div className="grid gap-x-2 bg-white p-2 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:grid-rows-[auto_1fr]">
-        <div className="px-4 pt-4 sm:px-7 sm:pt-7 md:col-start-2 md:row-start-1 lg:px-9 lg:pt-9">{heading}</div>
         <InquiryChatPreview key={type} type={type} />
+        <div className="px-4 pt-4 sm:px-7 sm:pt-7 md:col-start-2 md:row-start-1 lg:px-9 lg:pt-9">{heading}</div>
         <div className="px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-7 md:col-start-2 md:row-start-2 lg:px-9 lg:pb-9">
           {form}
         </div>

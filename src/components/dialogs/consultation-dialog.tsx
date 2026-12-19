@@ -35,7 +35,7 @@ export function ConsultationDialog({ request, onClose }: { request: Consultation
         type="button"
         aria-label="Close request dialog"
         onClick={closeDialog}
-        className="absolute top-3 right-3 z-10 grid size-11 cursor-pointer place-items-center rounded-full border border-border bg-white text-ink transition-colors hover:bg-navy-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600 sm:top-4 sm:right-4"
+        className="absolute top-1 right-3 z-10 grid size-11 cursor-pointer place-items-center rounded-full border border-border bg-white text-ink transition-colors hover:bg-navy-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600 sm:right-4 md:top-4"
       >
         <X aria-hidden="true" className="size-5" />
       </button>

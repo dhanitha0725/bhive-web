@@ -43,7 +43,7 @@ export function LeadForm({
   return (
     <div className={showSteps ? "flex flex-col gap-4" : "space-y-5"}>
       {showSteps ? (
-        <ol className="order-last space-y-4 rounded-xl bg-surface-pearl p-4 sm:p-5 md:order-none">
+        <ol className="space-y-4 rounded-xl bg-surface-pearl p-4 sm:p-5">
           <li className="flex items-start gap-3">
             <span
               aria-hidden="true"

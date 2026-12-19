@@ -1,10 +1,11 @@
 "use client";
 
 import type Lenis from "lenis";
+import { usePathname } from "next/navigation";
 import { motionPreference } from "@/components/motion/preference";
 import { getActiveScrollRoot, subscribeScrollRoot } from "@/components/motion/scroll-root";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const NON_SCROLL_KEY_TARGETS =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="dialog"], [data-lenis-prevent]';
@@ -95,6 +96,58 @@ function bindScrollContainer(root: HTMLElement, getLenis: () => Lenis | null) {
 }
 
 export function SmoothScroll() {
+  const pathname = usePathname();
+  const lenisRef = useRef<Lenis | null>(null);
+
+  // Scroll to a hash target after route transitions (e.g. /about -> /#services).
+  // Next's native hash scroll cannot reach content inside Bend's internal
+  // scroll container, so resolve the target against the active scroll root.
+  useEffect(() => {
+    let cancelled = false;
+    let frame = 0;
+    let attempts = 0;
+
+    const run = () => {
+      if (cancelled) return;
+      const rawHash = window.location.hash.slice(1);
+      if (!rawHash) return;
+
+      const target = document.getElementById(decodeURIComponent(rawHash));
+      const root = getActiveScrollRoot();
+      // Wait until the new route has mounted and SiteFrame has registered Bend's root.
+      const rootPending = !root && document.querySelector("[data-bend-scroll]") !== null;
+      if (!target || rootPending) {
+        if (attempts++ < 120) frame = requestAnimationFrame(run);
+        return;
+      }
+
+      const headerOffset = 80;
+      const max = root
+        ? root.scrollHeight - root.clientHeight
+        : document.documentElement.scrollHeight - window.innerHeight;
+      const rawTop = root
+        ? target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - headerOffset
+        : target.getBoundingClientRect().top + window.scrollY - headerOffset;
+      const top = Math.min(Math.max(rawTop, 0), Math.max(max, 0));
+      const lenis = lenisRef.current;
+
+      if (lenis) {
+        lenis.scrollTo(top, { duration: 0.95 });
+      } else if (root) {
+        root.scrollTo({ top, behavior: "smooth" });
+      } else {
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+    };
+
+    // Wait a frame so the new route's layout has committed.
+    frame = requestAnimationFrame(run);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
+
   useEffect(() => {
     const preference = motionPreference();
     let cleanup: (() => void) | undefined;
@@ -136,6 +189,7 @@ export function SmoothScroll() {
           wheelMultiplier: 1.0,
           anchors: false,
         });
+        lenisRef.current = lenis;
 
         // Handle in-page hash links smoothly
         const handleAnchorClick = (e: MouseEvent) => {
@@ -164,6 +218,7 @@ export function SmoothScroll() {
 
         cleanupLenis = () => {
           document.removeEventListener("click", handleAnchorClick);
+          if (lenisRef.current === lenis) lenisRef.current = null;
           lenis?.destroy();
           lenis = null;
         };
